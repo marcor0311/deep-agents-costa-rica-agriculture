@@ -65,14 +65,14 @@ if (typeof window !== "undefined" && window.document) {
   function frame(name) {
     select(name);
 
-    // Bounds include the top of the roof and the last row of cacao.
+    // Frame the house and yard closely. The map preset shows the full property.
     const [x, y, w, h] =
       name === "fit"
         ? [W / 2, H / 2, W, H]
         : name === "fields"
           ? [P(13, 11)[0], P(13, 11)[1], 960, 520]
           : name === "home"
-            ? [P(3, 9)[0] + 23, P(3, 9)[1] - 31, 510, 298]
+            ? [P(3, 9)[0] + 36, P(3, 9)[1] - 31, 452, 265]
             : [P(11, 10)[0], P(11, 10)[1] - 32, 1220, 640];
     const z = Math.min((innerWidth - 24) / w, availableHeight() / h);
     cam = { x, y: y - 10 / z, z };
