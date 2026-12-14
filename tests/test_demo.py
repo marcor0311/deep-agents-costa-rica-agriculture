@@ -1,6 +1,7 @@
 import json
 import threading
 import unittest
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 from harvest.sim.demo import DEMO_SEED, demo
@@ -62,9 +63,13 @@ class SimEndpointTest(unittest.TestCase):
         self.assertEqual(self.call("/api/sim/advance", {"days": 1}), end)
 
     def test_rejects_bad_days(self):
-        with self.assertRaises(Exception) as caught:
-            self.call("/api/sim/advance", {"days": 0})
-        self.assertEqual(caught.exception.code, 400)
+        start = self.call("/api/sim")
+        for days in (0, -1, 366, True, 1.9, 1.0, "2", None):
+            with self.subTest(days=days):
+                with self.assertRaises(HTTPError) as caught:
+                    self.call("/api/sim/advance", {"days": days})
+                self.assertEqual(caught.exception.code, 400)
+                self.assertEqual(self.call("/api/sim"), start)
 
 
 if __name__ == "__main__":

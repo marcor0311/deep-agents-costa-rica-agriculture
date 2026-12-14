@@ -79,7 +79,7 @@ END_REASONS = {
 }
 
 
-# Contracts still in play: they count against market demand and show in the snapshot.
+# Contracts still in play count against market demand.
 OPEN = ("offered", "signed", "delivered", "accepted")
 
 
@@ -187,6 +187,7 @@ class Simulation:
             "workers": dict(f.workers), "plots": [asdict(p) for p in f.plots],
             "stock_kg": {k: round(v) for k, v in stock.items()},
             "contracts": [asdict(c) for c in f.contracts if c.status in OPEN],
+            "closed_contracts": [asdict(c) for c in f.contracts if c.status not in OPEN],
             "recent_log": f.log[-10:],
         }
 
@@ -207,9 +208,13 @@ class Simulation:
                 self._move(c, "failed", f"not delivered, -${penalty:,.0f} penalty")
             elif c.deadline_day < f.day and c.status == "offered":
                 self._move(c, "expired", "offer lapsed")
-        if f.status == "running" and f.day % C.MONTH_DAYS == 0:
+        if f.day % C.MONTH_DAYS == 0:
             self._month_end()
-        if f.status == "running" and f.day >= C.DURATION_DAYS:
+        if f.capital < 0:
+            self._end("bankrupt")
+        elif f.exports_paid >= C.GOAL_USD:
+            self._end("success")
+        elif f.day >= C.DURATION_DAYS:
             self._end("time_up")
 
     def _settle(self):
@@ -225,8 +230,6 @@ class Simulation:
                 f.exports_paid += c.value_usd
                 f.exported_by_product[c.product] += c.value_usd
                 f.payments.append(Payment(c.id, c.market, c.product, c.value_usd, f.day))
-        if f.status == "running" and f.exports_paid >= C.GOAL_USD:
-            self._end("success")
 
     def _grow(self):
         planted = sum(p.hectares for p in self.farm.plots)
@@ -261,8 +264,6 @@ class Simulation:
         f.capital -= wages + upkeep
         self._events()
         self._offer_contracts()
-        if f.capital < 0:
-            self._end("bankrupt")
 
     def _events(self):
         techs = self.farm.workers["technician"] > 0

@@ -130,9 +130,15 @@ class FarmHandler(SimpleHTTPRequestHandler):
         """Advance the local demo or restart it from its fixed seed."""
         try:
             length = int(self.headers.get("Content-Length") or 0)
-            body = json.loads(self.rfile.read(length) or b"{}") if length else {}
-            days = int(body.get("days", 1))
-        except (ValueError, TypeError, AttributeError):
+            if length < 0:
+                return self.reply(400, error="Invalid request length.")
+            body = json.loads(self.rfile.read(length)) if length else {}
+        except ValueError:
+            return self.reply(400, error="Send days as a whole number.")
+        if not isinstance(body, dict):
+            return self.reply(400, error="Send a JSON object with days.")
+        days = body.get("days", 1)
+        if isinstance(days, bool) or not isinstance(days, int):
             return self.reply(400, error="Send days as a whole number.")
         if not 1 <= days <= MAX_ADVANCE_DAYS:
             return self.reply(400, error=f"Advance between 1 and {MAX_ADVANCE_DAYS} days.")
