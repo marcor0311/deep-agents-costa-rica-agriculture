@@ -1,5 +1,6 @@
 """Translate a small set of LangChain tool calls to Codex CLI structured output."""
 
+import asyncio
 import json
 import os
 from pathlib import Path
@@ -12,14 +13,65 @@ from langchain_core.messages import AIMessage, ToolMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
 
 MODEL = "gpt-6-luna"
+CHATGPT_ONLY = 'forced_login_method="chatgpt"'
+
+
+def codex_environment():
+    return {k: os.environ[k] for k in ("HOME", "PATH", "USER", "TMPDIR") if k in os.environ}
+
+
+def chatgpt_connected():
+    login = subprocess.run(["codex", "login", "status"], env=codex_environment(), capture_output=True,
+                           text=True, timeout=10)
+    return login.returncode == 0 and "Logged in using ChatGPT" in login.stderr + login.stdout
+
+
+async def _read_chatgpt_email():
+    process = await asyncio.create_subprocess_exec(
+        "codex", "app-server", env=codex_environment(),
+        stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+    )
+
+    async def send(message):
+        process.stdin.write((json.dumps(message) + "\n").encode())
+        await process.stdin.drain()
+
+    async def result(request_id):
+        while line := await process.stdout.readline():
+            message = json.loads(line)
+            if message.get("id") == request_id:
+                return message["result"]
+        raise RuntimeError("Codex App Server stopped before replying.")
+
+    try:
+        async with asyncio.timeout(5):
+            await send({"id": 1, "method": "initialize", "params": {
+                "clientInfo": {"name": "harvest", "title": "Harvest", "version": "0.1.0"},
+            }})
+            await result(1)
+            await send({"method": "initialized"})
+            await send({"id": 2, "method": "account/read", "params": {"refreshToken": False}})
+            account = (await result(2)).get("account") or {}
+            if account.get("type") == "chatgpt" and isinstance(account.get("email"), str):
+                return account["email"]
+    finally:
+        if process.returncode is None:
+            try:
+                process.kill()
+            except ProcessLookupError:
+                pass
+        await process.wait()
+
+
+def chatgpt_email():
+    try:
+        return asyncio.run(_read_chatgpt_email())
+    except (OSError, RuntimeError, ValueError, KeyError):
+        return None
 
 
 def ask_luna(prompt, actions):
-    # Use an isolated working directory and the existing ChatGPT login only.
-    env = {k: os.environ[k] for k in ("HOME", "PATH", "USER", "TMPDIR") if k in os.environ}
-    login = subprocess.run(["codex", "login", "status"], env=env, capture_output=True,
-                           text=True, timeout=10)
-    if login.returncode or "Logged in using ChatGPT" not in login.stderr + login.stdout:
+    if not chatgpt_connected():
         raise RuntimeError("Sign into Codex with ChatGPT. API keys are not supported.")
     schema = {
         "type": "object",
@@ -35,11 +87,11 @@ def ask_luna(prompt, actions):
         (path / "schema.json").write_text(json.dumps(schema))
         command = [
             "codex", "exec", "--ignore-user-config", "--ephemeral", "--skip-git-repo-check",
-            "--sandbox", "read-only", "-c", 'forced_login_method="chatgpt"',
+            "--sandbox", "read-only", "-c", CHATGPT_ONLY,
             "-c", "features.shell_tool=false", "-m", MODEL,
             "--output-schema", "schema.json", "-o", "answer.json", "-",
         ]
-        result = subprocess.run(command, cwd=folder, input=prompt, env=env, text=True,
+        result = subprocess.run(command, cwd=folder, input=prompt, env=codex_environment(), text=True,
                                 capture_output=True, timeout=120)
         if result.returncode:
             raise RuntimeError("Codex failed. No fallback. " + result.stderr[-400:])

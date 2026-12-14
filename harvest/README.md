@@ -19,6 +19,14 @@ codex login status
 .venv/bin/python -m harvest
 ```
 
+## Desde la finca
+
+Ejecutá `.venv/bin/python -m harvest.web` desde la raíz y abrí [la finca local](http://127.0.0.1:8000). Hacé clic en la casa de Don Winston o en **House**. Si aún no hay una sesión de ChatGPT en Codex CLI, elegí **Sign in with ChatGPT** y completá el inicio de sesión en el navegador que abre Codex. Si ya hay una sesión, Harvest la detecta.
+
+El panel muestra el correo de la cuenta activa de Codex si está disponible. **Cambiar de cuenta** muestra los pasos para conectar otra cuenta. El correo se actualiza al volver a la ventana de Harvest.
+
+`.venv/bin/python -m harvest` usa esa sesión para ejecutar el gestor y el agrónomo con `gpt-6-luna`. Cada ejecución consume cuota de Codex.
+
 ## Qué observar
 
 1. En [__main__.py](__main__.py), `get_farm_status` devuelve los datos iniciales. Identificá qué precios y fechas de cosecha faltan antes de leer la recomendación.
@@ -28,14 +36,6 @@ codex login status
 
 [El adaptador](luna.py) traduce las decisiones de Luna a llamadas de herramientas de LangChain mediante la [salida estructurada de Codex](https://developers.openai.com/codex/noninteractive/). Es específico para este ejercicio. Envía la conversación relevante y las acciones permitidas en lugar de las instrucciones generales del SDK. Cada turno abre una sesión efímera en un directorio temporal. Una ejecución correcta usa cuatro turnos de Codex. No hay alternativa automática de pago.
 
-## Trazas opcionales
+## LangSmith aplazado
 
-El comando normal desactiva el envío a LangSmith. Para observar el flujo en una organización personal gratuita sin tarjeta, verificá primero los [límites](https://docs.langchain.com/langsmith/billing). El envío comparte los mensajes, datos de prueba y resultados con LangSmith. No incluyas datos privados. En zsh:
-
-```zsh
-read -rs 'LANGSMITH_API_KEY?Clave de LangSmith: '
-LANGSMITH_API_KEY="$LANGSMITH_API_KEY" .venv/bin/python -m harvest --trace
-unset LANGSMITH_API_KEY
-```
-
-En el proyecto `harvest`, buscá `Harvest · 30 días`. Revisá la entrada y la salida de `get_farm_status` y `task`. Las trazas cubren el flujo de LangChain. El adaptador no reporta los tokens internos ni el costo de Codex.
+El flujo normal mantiene LangSmith desactivado. Para esta etapa está previsto registrar las acciones y sus resultados localmente.
