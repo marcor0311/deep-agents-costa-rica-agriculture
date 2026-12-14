@@ -1,9 +1,9 @@
 // ---------- world geometry ----------
 const TW = 32,
   TH = 16,
-  U0 = -4,
+  U0 = -16,
   U1 = 46,
-  V0 = -3,
+  V0 = -16,
   V1 = 33;
 const OX = (V1 - U0) * TW + 16,
   OY = -(U0 + V0) * TH + 200;
