@@ -56,16 +56,73 @@ class SimulationTest(unittest.TestCase):
         self.assertEqual(sim.farm.exports_paid, 0)
         self.assertAlmostEqual(sim.farm.domestic_sales, 150)
 
-    def test_delivery_counts_as_export(self):
-        sim = staffed()
-        sim.advance(12)
+    def deliverable(self, sim):
         c = next(c for c in sim.farm.contracts if c.product == "banana")
         c.kg, c.min_quality = 1_000, 0.5  # make it deliverable for the test
+        return c
+
+    def test_export_is_delivered_accepted_then_paid_once(self):
+        sim = staffed()
+        sim.advance(12)
+        c = self.deliverable(sim)
+        c.value_usd = 20_000  # larger than a month of wages, so the payment shows in cash
         sim.accept_contract(c.id)
         before = sim.farm.capital
         sim.deliver(c.id)
+        self.assertEqual(c.status, "delivered")
+        self.assertEqual(sim.farm.capital, before - C.TRIP_COST_EXTERNAL)
+        self.assertEqual(sim.farm.exports_paid, 0)
+        sim.advance(C.ACCEPTANCE_DAYS)
+        self.assertEqual(c.status, "accepted")
+        self.assertEqual(sim.farm.exports_paid, 0)
+        capital = sim.farm.capital
+        sim.advance(C.PAYMENT_DAYS)
+        self.assertEqual(c.status, "paid")
         self.assertEqual(sim.farm.exports_paid, c.value_usd)
-        self.assertAlmostEqual(sim.farm.capital, before + c.value_usd - C.TRIP_COST_EXTERNAL)
+        self.assertEqual([p.contract_id for p in sim.farm.payments], [c.id])
+        self.assertGreater(sim.farm.capital, capital)  # the payment went to cash
+        sim.advance(60)  # nothing pays twice
+        self.assertEqual(sim.farm.exports_paid, c.value_usd)
+        self.assertEqual(len(sim.farm.payments), 1)
+        days = {h["status"]: h["day"] for h in c.history}
+        self.assertEqual(list(days), ["offered", "signed", "delivered", "accepted", "paid"])
+        self.assertEqual(days["accepted"] - days["delivered"], C.ACCEPTANCE_DAYS)
+        self.assertEqual(days["paid"] - days["accepted"], C.PAYMENT_DAYS)
+        with self.assertRaises(SimError):
+            sim.deliver(c.id)
+
+    def test_rejected_actions_keep_the_farm(self):
+        sim = staffed()
+        sim.advance(12)
+        c = self.deliverable(sim)
+        before = sim.snapshot()
+        cases = [
+            (sim.plant, ("banana", 18), "ha free"),
+            (sim.plant, ("banana", 0), "positive"),
+            (sim.plant, ("coffee", 1), "Unknown crop"),
+            (sim.sell_domestic, ("banana", 10**6), "Not enough"),
+            (sim.sell_domestic, ("banana", -5), "positive"),
+            (sim.hire, ("harvest", 0), "whole number"),
+            (sim.fire, ("driver", 1), "Only 0"),
+            (sim.deliver, (c.id,), "No signed contract"),
+            (sim.advance, (0,), "whole number"),
+        ]
+        for action, args, reason in cases:
+            with self.assertRaises(SimError) as caught:
+                action(*args)
+            self.assertIn(reason, str(caught.exception))
+        sim.accept_contract(c.id)
+        signed = sim.snapshot()
+        sim.farm.capital = 100  # cannot pay the truck
+        with self.assertRaises(SimError) as caught:
+            sim.deliver(c.id)
+        self.assertIn("Need $300", str(caught.exception))
+        sim.farm.capital = signed["capital_usd"]
+        self.assertEqual(sim.snapshot(), signed)
+        sim.farm.capital = 1_000  # cannot pay the planting
+        with self.assertRaises(SimError):
+            sim.plant("banana", 1)
+        self.assertEqual(sim.free_hectares(), before["free_ha"])
 
     def test_missed_contract_penalty(self):
         sim = Simulation(1)
@@ -73,20 +130,50 @@ class SimulationTest(unittest.TestCase):
         sim.accept_contract(c.id)
         sim.advance(c.deadline_day + 1)
         self.assertEqual(c.status, "failed")
+        self.assertEqual(c.history[-1], {"status": "failed", "day": c.deadline_day + 1})
 
     def test_bankruptcy_ends_run(self):
         sim = Simulation(1)
         sim.hire("technician", 90)
         sim.advance(60)
-        self.assertEqual(sim.farm.status, "bankrupt")
-        with self.assertRaises(SimError):
+        s = sim.snapshot()
+        self.assertEqual((s["status"], s["ended_day"]), ("bankrupt", 30))
+        self.assertIn("insolvent", s["end_reason"])
+        with self.assertRaises(SimError) as caught:
             sim.plant("banana", 1)
+        self.assertIn("insolvent", str(caught.exception))
+        self.assertEqual(sim.snapshot(), s)  # still readable, unchanged
+
+    def test_goal_ends_run_with_its_payments(self):
+        sim = staffed()
+        sim.advance(12)
+        c = self.deliverable(sim)
+        c.value_usd = C.GOAL_USD
+        sim.accept_contract(c.id)
+        sim.deliver(c.id)
+        sim.advance(C.ACCEPTANCE_DAYS + C.PAYMENT_DAYS)
+        s = sim.snapshot()
+        self.assertEqual(s["status"], "success")
+        self.assertEqual(s["ended_day"], c.history[-1]["day"])
+        self.assertIn("500,000", s["end_reason"])
+        self.assertEqual(sum(p["usd"] for p in s["export_payments"]), s["exports_paid_usd"])
+        with self.assertRaises(SimError):
+            sim.advance(1)
 
     def test_run_ends_after_three_years(self):
         sim = Simulation(1)
         sim.advance(C.DURATION_DAYS + 10)
         self.assertIn(sim.farm.status, ("time_up", "bankrupt"))
         self.assertLessEqual(sim.farm.day, C.DURATION_DAYS)
+        self.assertEqual(sim.farm.ended_day, sim.farm.day)
+        self.assertTrue(sim.farm.end_reason)
+
+    def test_time_up_reason(self):
+        sim = Simulation(1)
+        sim.farm.capital = 10**9  # stay solvent to reach the deadline
+        sim.advance(C.DURATION_DAYS)
+        self.assertEqual((sim.farm.status, sim.farm.ended_day), ("time_up", C.DURATION_DAYS))
+        self.assertIn("Three simulated years", sim.farm.end_reason)
 
     def test_no_single_crop_reaches_goal(self):
         self.assertTrue(all(v < C.GOAL_USD for v in C.EXPORT_DEMAND_USD.values()))

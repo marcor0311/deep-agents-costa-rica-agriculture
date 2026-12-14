@@ -27,7 +27,7 @@ function showSnapshot(s) {
   simDate.textContent = `Year ${Math.floor(s.day / 365) + 1} · Day ${(s.day % 365) + 1} · 07:00`;
   simCapital.textContent = usd(s.capital_usd);
   simExports.textContent = `${usd(s.exports_paid_usd)} / ${usd(s.goal_usd)}`;
-  simStatus.textContent = s.status === "running" ? "" : `Run ended: ${s.status.replace("_", " ")}.`;
+  simStatus.textContent = s.status === "running" ? "" : `Run ended on day ${s.ended_day}: ${s.end_reason}`;
   simRunning = s.status === "running";
   simAdvance.disabled = !simRunning;
   let changed = false;
