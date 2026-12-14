@@ -184,19 +184,35 @@ if (typeof window !== "undefined" && window.document) {
       frame(id);
       if (id === "home") openHousePanel();
     };
+  const toCanvas = () => {
+    const canvas = document.createElement("canvas");
+    canvas.width = W;
+    canvas.height = H;
+    canvas.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(buf.buffer), W, H), 0, 0);
+    return canvas;
+  };
+  // Paint the farm again after the simulator changes it. The camera is left exactly where it is.
+  let repainting = Promise.resolve();
+  window.repaintFarm = () =>
+    (repainting = repainting.then(async () => {
+      await build(() => {}); // yield while building so dragging and zooming keep working
+      wc = toCanvas();
+      draw();
+    }));
   const ld = document.getElementById("load");
-  build((f) => {
-    ld.textContent = "Preparing the farm… " + Math.round(f * 100) + "%";
-  }).then(() => {
-    wc = document.createElement("canvas");
-    wc.width = W;
-    wc.height = H;
-    wc.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(buf.buffer), W, H), 0, 0);
-    mini.height = Math.round((mini.width * H) / W);
-    document.getElementById("load").remove();
-    addEventListener("resize", resize);
-    resize();
-  });
+  (window.loadSimulation ? window.loadSimulation() : Promise.resolve())
+    .then(() =>
+      build((f) => {
+        ld.textContent = "Preparing the farm… " + Math.round(f * 100) + "%";
+      }),
+    )
+    .then(() => {
+      wc = toCanvas();
+      mini.height = Math.round((mini.width * H) / W);
+      document.getElementById("load").remove();
+      addEventListener("resize", resize);
+      resize();
+    });
 } else {
   globalThis.__p = build().then(() => ({ W, H, items: items.length, buf }));
 }

@@ -5,6 +5,11 @@ const FU = 40,
 // Each established plot spans 40 tiles (one hectare).
 const F = { pine: [11, 3, 16, 11], ban: [16.6, 3, 21.6, 11], cac: [11, 11.8, 16, 19.8] };
 const fields = Object.entries(F);
+// Stable link between each map field and its plot in the simulator (Plot.id).
+const PLOT_ID = { pine: 1, ban: 2, cac: 3 };
+const PLOT_CROP = { pine: "pineapple", ban: "banana", cac: "cacao" };
+// Whether each field shows fruit. The static map shows all; the simulator overrides it.
+const fruiting = { pine: true, ban: true, cac: true };
 const riverU = (v) => 36 + 0.7 * Math.sin(v * 0.28) + 0.35 * Math.sin(v * 1.05 + 1);
 const inFarm = (u, v) => u >= 0 && u <= FU && v >= 0 && v <= FV;
 function zone(u, v) {
