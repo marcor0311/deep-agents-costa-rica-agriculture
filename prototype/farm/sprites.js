@@ -1,0 +1,594 @@
+// ---------- sprites ----------
+class Spr {
+  constructor(w, h, ax, ay) {
+    this.w = w;
+    this.h = h;
+    this.ax = ax;
+    this.ay = ay;
+    this.d = new Uint32Array(w * h);
+  }
+  p(x, y, c) {
+    x = Math.round(x) + this.ax;
+    y = Math.round(y) + this.ay;
+    if (x >= 0 && y >= 0 && x < this.w && y < this.h) this.d[y * this.w + x] = c;
+  }
+  g(x, y) {
+    return x >= 0 && y >= 0 && x < this.w && y < this.h ? this.d[y * this.w + x] : 0;
+  }
+  outline(c) {
+    const o = this.d.slice();
+    for (let y = 0; y < this.h; y++)
+      for (let x = 0; x < this.w; x++)
+        if (!this.g(x, y) && (this.g(x - 1, y) || this.g(x + 1, y) || this.g(x, y - 1) || this.g(x, y + 1)))
+          o[y * this.w + x] = c;
+    this.d = o;
+    return this;
+  }
+}
+const stamp = (s, x, y) => {
+  const bx = x - s.ax,
+    by = y - s.ay;
+  for (let j = 0; j < s.h; j++)
+    for (let i = 0; i < s.w; i++) {
+      const c = s.d[j * s.w + i];
+      if (c) px(bx + i, by + j, c);
+    }
+};
+const sline = (s, x0, y0, x1, y1, c, w = 0) => {
+  const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 2) + 1;
+  for (let i = 0; i <= n; i++) {
+    const t = i / n,
+      x = x0 + (x1 - x0) * t,
+      y = y0 + (y1 - y0) * t;
+    for (let a = -w; a <= w; a++)
+      for (let b = -w; b <= w; b++) s.p(x + a, y + b, typeof c === "function" ? c(t, a, b) : c);
+  }
+};
+function canopy(s, blobs, pal, hi) {
+  for (const [cx, cy, r] of blobs) {
+    for (let y = Math.floor(cy - r - 1); y <= cy + r + 1; y++)
+      for (let x = Math.floor(cx - r - 1); x <= cx + r + 1; x++) {
+        const dx = x - cx,
+          dy = y - cy,
+          d = Math.hypot(dx, dy),
+          ang = Math.atan2(dy, dx),
+          re = r + (h2(Math.floor(ang * 3 + cx * 7), Math.floor(cy)) - 0.5) * 2.2;
+        if (d > re) continue;
+        let l = 0.58 - ((dx * 0.55 + dy * 0.8) / r) * 0.42 + (h2(x * 3 + cx, y * 5 + cy) - 0.5) * 0.28;
+        if (d > re - 1.4 && dx * 0.6 + dy > 0) l -= 0.38;
+        s.p(x, y, tone(pal, l, x, y));
+      }
+  }
+  if (hi)
+    for (const [cx, cy, r] of blobs) {
+      for (let k = 0; k < r * 0.8; k++) {
+        const x = cx - r * 0.45 + (rnd() - 0.5) * r * 0.7,
+          y = cy - r * 0.45 + (rnd() - 0.5) * r * 0.6;
+        s.p(x, y, hi);
+      }
+    }
+}
+function trunk(s, x0, top, w, pal) {
+  for (let y = 0; y >= top; y--)
+    for (let x = -w; x <= w; x++) {
+      const l = 0.75 - ((x + w) / (2 * w + 1)) * 0.6 + (h2(x, y * 3) - 0.5) * 0.3;
+      s.p(x0 + x, y, tone(pal, l, x, y));
+    }
+}
+const BARK = CS(["#3e2616", "#5a3a22", "#7a5230", "#946a40"]);
+const LEAF = CS(["#1c3519", "#2a4b24", "#3b6630", "#55843e", "#77a24c"]);
+const LEAF2 = CS(["#18301a", "#24442a", "#335c34", "#4a7a44"]);
+const LEAF3 = CS(["#26401c", "#365a24", "#4c762e", "#6c9440", "#90b452"]);
+function mkTree(type, seed) {
+  rs = seed;
+  let s;
+  if (type === 0) {
+    s = new Spr(50, 60, 25, 57);
+    trunk(s, 0, -18, 1, BARK);
+    sline(s, 0, -12, -6, -19, BARK[1]);
+    sline(s, 0, -13, 7, -20, BARK[1]);
+    const b = [];
+    for (let i = 0; i < 9; i++) b.push([(rnd() - 0.5) * 24, -24 - rnd() * 16, 6 + rnd() * 4.5]);
+    b.sort((a, c) => c[1] - a[1]);
+    canopy(s, b, LEAF, C("#9cc45a"));
+  } else if (type === 1) {
+    s = new Spr(70, 84, 35, 81);
+    trunk(s, 0, -42, 2, BARK);
+    for (let i = 0; i < 3; i++)
+      sline(s, 0, -30 - i * 5, (i % 2 ? 1 : -1) * (10 + i * 4), -46 - i * 3, BARK[1]);
+    s.p(-3, 0, BARK[0]);
+    s.p(4, 0, BARK[0]);
+    sline(s, -2, -1, -6, 1, BARK[1]);
+    sline(s, 2, -1, 7, 1, BARK[1]);
+    const b = [];
+    for (let i = 0; i < 9; i++) b.push([(rnd() - 0.5) * 50, -50 - rnd() * 12, 6 + rnd() * 5]);
+    b.sort((a, c) => c[1] - a[1]);
+    canopy(s, b, LEAF3, C("#a8c862"));
+  } else {
+    s = new Spr(40, 46, 20, 43);
+    trunk(s, 0, -12, 1, BARK);
+    const b = [];
+    for (let i = 0; i < 7; i++) b.push([(rnd() - 0.5) * 16, -17 - rnd() * 12, 5 + rnd() * 3.5]);
+    b.sort((a, c) => c[1] - a[1]);
+    canopy(s, b, LEAF2, C("#6a9a54"));
+  }
+  return s.outline(C("#14240f"));
+}
+function mkPalm(seed) {
+  rs = seed;
+  const s = new Spr(64, 86, 32, 83),
+    lean = (rnd() - 0.4) * 14,
+    PT = CS(["#5a4024", "#7a5a34", "#9a7a48", "#b8986a"]);
+  let tx = 0,
+    ty = 0;
+  for (let i = 0; i <= 56; i++) {
+    const t = i / 56,
+      x = lean * t * t,
+      y = -t * 56;
+    for (let a = -1; a <= 1; a++) {
+      const l = 0.7 - a * 0.3 + (i % 4 === 0 ? -0.45 : 0);
+      s.p(x + a, y, tone(PT, l, i, a));
+    }
+    tx = x;
+    ty = y;
+  }
+  const FR = CS(["#24461e", "#356428", "#4c8434", "#6aa444", "#8cc256"]);
+  for (let k = 0; k < 10; k++) {
+    const a = -Math.PI + (k / 9) * Math.PI + (rnd() - 0.5) * 0.25,
+      L = 17 + rnd() * 7,
+      lit = 0.75 - Math.cos(a) * 0.25 - (k % 2) * 0.15;
+    for (let i = 0; i <= L; i++) {
+      const t = i / L,
+        x = tx + Math.cos(a) * i,
+        y = ty + Math.sin(a) * i * 0.75 + t * t * 14;
+      s.p(x, y, tone(FR, lit - 0.2, i, k));
+      const ln = Math.max(1, 4 * (1 - t * 0.7)),
+        nx = -Math.sin(a),
+        ny = Math.cos(a);
+      if (i % 2 === 0)
+        for (let j = 1; j <= ln; j++) {
+          s.p(x + nx * j * 0.8, y + ny * j * 0.8 + j * 0.6, tone(FR, lit + 0.1 - j * 0.06, i, j));
+          s.p(x - nx * j * 0.8, y - ny * j * 0.8 + j * 0.6, tone(FR, lit - 0.1 - j * 0.06, i + 1, j));
+        }
+    }
+  }
+  for (const [dx, dy, c] of [
+    [-2, 3, "#6a4a20"],
+    [1, 4, "#8a6a2a"],
+    [3, 2, "#6a8a30"],
+  ]) {
+    s.p(tx + dx, ty + dy, C(c));
+    s.p(tx + dx + 1, ty + dy, C(c));
+    s.p(tx + dx, ty + dy + 1, C(c));
+  }
+  return s.outline(C("#1a2a14"));
+}
+const PINE = CS(["#3e5a3a", "#58764c", "#78965e", "#9ab47a"]);
+function mkPine(seed, fruit) {
+  rs = seed;
+  const s = new Spr(22, 22, 11, 19);
+  for (let k = 0; k < 16; k++) {
+    const a = -Math.PI * (0.04 + (k / 15) * 0.92) + (rnd() - 0.5) * 0.2,
+      L = 5 + rnd() * 5,
+      lit = 0.7 + Math.cos(a) * -0.3;
+    for (let i = 1; i <= L; i++) {
+      const x = Math.cos(a) * i,
+        y = -1 + Math.sin(a) * i * 0.8 + (i / L) * (i / L) * 2;
+      s.p(x, y, i > L - 1 && rnd() < 0.4 ? C("#b89a5a") : tone(PINE, lit - (i / L) * 0.15, i, k));
+    }
+  }
+  if (fruit) {
+    for (let y = -10; y <= -5; y++)
+      for (let x = -2; x <= 2; x++) {
+        const e = (x * x) / 5 + (y + 7.5) ** 2 / 8;
+        if (e > 1) continue;
+        const d = (x + y) & 1 ? C("#c8862a") : C("#e0aa40");
+        s.p(x, y, x < -1 && y < -8 ? C("#f0cc6a") : x > 1 ? C("#a86a22") : d);
+      }
+    for (const [x, y] of [
+      [0, -11],
+      [0, -12],
+      [-1, -11],
+      [1, -11],
+      [-2, -12],
+      [2, -12],
+      [0, -13],
+      [1, -14],
+    ])
+      s.p(x, y, tone(PINE, 0.6, x, y));
+  }
+  return s.outline(C("#22301c"));
+}
+function mkBan(seed) {
+  rs = seed;
+  const s = new Spr(60, 54, 30, 51),
+    ST = CS(["#4e5a28", "#6a7a34", "#8a9a48", "#a8b460"]);
+  for (let y = 0; y >= -19; y--)
+    for (let x = -1; x <= 1; x++) s.p(x, y, tone(ST, 0.7 - x * 0.25 + (h2(x, y) - 0.5) * 0.3, x, y));
+  sline(s, -1, -6, -4, -2, C("#9a7a3a"));
+  sline(s, -1, -9, -5, -4, C("#8a6a30"));
+  const LV = CS(["#2c5a24", "#3e7a30", "#559a3c", "#74b44a", "#96cc5e"]);
+  const angs = [-3.0, -2.55, -2.1, -1.6, -1.15, -0.65, -0.2];
+  for (const a0 of angs) {
+    const a = a0 + (rnd() - 0.5) * 0.2,
+      L = 13 + rnd() * 10,
+      bx = 0,
+      by = -19;
+    for (let i = 0; i <= L; i += 0.5) {
+      const t = i / L,
+        x = bx + Math.cos(a) * i,
+        y = by + Math.sin(a) * i * 0.75 + t * t * (10 + Math.abs(Math.cos(a)) * 9),
+        w = 4.4 * Math.sin(Math.PI * Math.min(1, t * 1.05)) + 0.5,
+        nx = -Math.sin(a),
+        ny = Math.cos(a);
+      for (let k = -w; k <= w; k += 0.5) {
+        if (Math.abs(k) > w - 1 && h2(Math.floor(i * 2), Math.floor(k + 9) + Math.floor(a * 10)) < 0.18)
+          continue;
+        const l = (k < 0 ? 0.78 : 0.42) - (Math.abs(k) / w) * 0.15 + (Math.cos(a) < 0 ? 0.05 : -0.05);
+        s.p(
+          x + nx * k,
+          y + ny * k * 0.7,
+          Math.abs(k) < 0.5 ? C("#b8d886") : tone(LV, l, Math.round(x + nx * k), Math.round(y + ny * k)),
+        );
+      }
+    }
+  }
+  for (let r = 0; r < 4; r++) {
+    const w = 4 - Math.floor(r / 2);
+    for (let c = 0; c < w; c++) {
+      s.p(1 + c, -16 + r * 2, C(c === 0 ? "#d0d868" : "#a8b848"));
+      s.p(1 + c, -15 + r * 2, C(c === w - 1 ? "#6a7a2a" : "#8a9a3a"));
+    }
+  }
+  s.p(3, -9, C("#7a2a4a"));
+  s.p(3, -8, C("#5a1a34"));
+  s.p(4, -9, C("#7a2a4a"));
+  sline(s, 3, -18, 3, -10, C("#6a7a34"));
+  return s.outline(C("#1a2e14"));
+}
+function mkCac(seed) {
+  rs = seed;
+  const s = new Spr(40, 44, 20, 41);
+  trunk(s, 0, -13, 1, BARK);
+  sline(s, 0, -11, -7, -19, BARK[1]);
+  sline(s, 0, -12, 7, -20, BARK[1]);
+  sline(s, 0, -12, 0, -22, BARK[2]);
+  const b = [];
+  for (let i = 0; i < 6; i++) b.push([(rnd() - 0.5) * 18, -22 - rnd() * 9, 5 + rnd() * 3]);
+  b.sort((a, c) => c[1] - a[1]);
+  canopy(s, b, LEAF2, C("#6a9a54"));
+  for (let k = 0; k < 4; k++) {
+    const x = rnd() * 8 - 4,
+      y = -18 - rnd() * 10;
+    s.p(x, y, C("#b05a3a"));
+    s.p(x + 1, y, C("#c8704a"));
+  }
+  const PC = [
+    ["#e0b040", "#f0d070", "#b88a2a"],
+    ["#d07a2a", "#e89a48", "#a85a1e"],
+    ["#a83a2a", "#c85a40", "#7a2a1e"],
+  ];
+  for (let k = 0; k < 3; k++) {
+    const pc = PC[Math.floor(rnd() * 3)],
+      x = [-3, 2, -2][k] + Math.round(rnd()),
+      y = [-5, -8, -12][k] + Math.round(rnd() * 2);
+    for (let j = 0; j < 4; j++)
+      for (let i = 0; i < 2; i++) s.p(x + i, y + j, C(i === 0 && j < 2 ? pc[1] : i === 1 ? pc[2] : pc[0]));
+  }
+  return s.outline(C("#16260f"));
+}
+function mkBush(seed) {
+  rs = seed;
+  const s = new Spr(24, 18, 12, 16);
+  const b = [];
+  for (let i = 0; i < 4; i++) b.push([(rnd() - 0.5) * 10, -4 - rnd() * 4, 3 + rnd() * 2.5]);
+  b.sort((a, c) => c[1] - a[1]);
+  canopy(s, b, CS(["#3a4f22", "#4f6a2c", "#6a8a38", "#8aa84a"]), C("#b0c868"));
+  if (rnd() < 0.35)
+    for (let k = 0; k < 4; k++)
+      s.p((rnd() - 0.5) * 10, -5 - rnd() * 5, C(rnd() < 0.5 ? "#e04a3a" : "#f0c040"));
+  return s.outline(C("#1e2a12"));
+}
+function mkGrass(seed) {
+  rs = seed;
+  const s = new Spr(14, 14, 7, 12),
+    G = CS(["#6a7a30", "#8a9a3a", "#a8b04a", "#d0c070"]);
+  for (let k = 0; k < 9; k++) {
+    const x = (rnd() - 0.5) * 10,
+      h = 3 + rnd() * 7,
+      lean = (rnd() - 0.5) * 3;
+    for (let i = 0; i < h; i++) s.p(x + (lean * i) / h, -i, tone(G, 0.3 + (i / h) * 0.7, k, i));
+  }
+  return s;
+}
+function mkFern(seed) {
+  rs = seed;
+  const s = new Spr(26, 16, 13, 14),
+    F = CS(["#1e3a1a", "#2e5426", "#447432", "#5f9440"]);
+  for (let k = 0; k < 7; k++) {
+    const a = -Math.PI * (0.05 + (k / 6) * 0.9),
+      L = 7 + rnd() * 4;
+    for (let i = 0; i <= L; i++) {
+      const x = Math.cos(a) * i,
+        y = Math.sin(a) * i * 0.6 + (i / L) ** 2 * 4;
+      s.p(x, y, tone(F, 0.8 - (i / L) * 0.4, i, k));
+      if (i % 2) s.p(x, y + 1, tone(F, 0.3, i, k));
+    }
+  }
+  return s.outline(C("#12200e"));
+}
+function mkRock(seed) {
+  rs = seed;
+  const s = new Spr(16, 12, 8, 10);
+  canopy(
+    s,
+    [
+      [0, -3, 4 + rnd() * 2],
+      [(rnd() - 0.5) * 5, -2, 3],
+    ],
+    CS(["#4a4a44", "#6a6a60", "#8a8a7c", "#acac9a"]),
+  );
+  return s.outline(C("#26261f"));
+}
+function mkReed(seed) {
+  rs = seed;
+  const s = new Spr(10, 18, 5, 16);
+  for (let k = 0; k < 5; k++) {
+    const x = k * 2 - 4,
+      h = 8 + rnd() * 7;
+    for (let i = 0; i < h; i++) s.p(x, -i, C(i > h - 3 ? "#6a4020" : i % 3 ? "#7aa040" : "#5a8030"));
+  }
+  return s;
+}
+function mkStump() {
+  const s = new Spr(10, 8, 5, 6);
+  for (let x = -3; x <= 3; x++)
+    for (let y = -3; y <= 0; y++) s.p(x, y, tone(BARK, 0.7 - ((x + 3) / 7) * 0.5, x, y));
+  for (let x = -2; x <= 2; x++) s.p(x, -4, C("#c8a070"));
+  return s.outline(OL);
+}
+function grid(rows, map) {
+  const h = rows.length,
+    w = Math.max(...rows.map((r) => r.length)),
+    s = new Spr(w, h, w >> 1, h - 1);
+  rows.forEach((r, y) =>
+    [...r].forEach((ch, x) => {
+      if (map[ch]) s.d[y * w + x] = C(map[ch]);
+    }),
+  );
+  return s;
+}
+const MAN = [
+  "...kkkk...",
+  "..khhhhk..",
+  ".kkhhhhkk.",
+  "khhhhhhhHk",
+  ".kkkkkkkk.",
+  "...ksSk...",
+  "...kssk...",
+  "...kbbk...",
+  "..kwwwWk..",
+  ".kwwwwwWk.",
+  ".kswwwWSk.",
+  ".ksWwwWSk.",
+  "..kttTTk..",
+  "..kttkTk..",
+  "..kttkTk..",
+  "..kddkdk..",
+  "..kkk.kk..",
+];
+const person = (o) =>
+  grid(
+    MAN,
+    Object.assign(
+      {
+        k: "#2a1a12",
+        h: "#e0c27a",
+        H: "#b89a50",
+        s: "#6b3f26",
+        S: "#4e2c1a",
+        b: "#6b3f26",
+        w: "#e8e0cc",
+        W: "#c4b89c",
+        t: "#4a4a6a",
+        T: "#36364e",
+        d: "#2a1a12",
+      },
+      o,
+    ),
+  );
+const SPR = {
+  tree: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => mkTree(i % 3, 100 + i)),
+  palm: [1, 2, 3].map((i) => mkPalm(200 + i)),
+  pin: [1, 2, 3, 4, 5, 6].map((i) => mkPine(300 + i, i % 2 === 0)),
+  ban: [1, 2, 3].map((i) => mkBan(400 + i)),
+  cac: [1, 2, 3].map((i) => mkCac(500 + i)),
+  bush: [1, 2, 3, 4].map((i) => mkBush(600 + i)),
+  grass: [1, 2, 3].map((i) => mkGrass(700 + i)),
+  fern: [1, 2].map((i) => mkFern(800 + i)),
+  rock: [1, 2].map((i) => mkRock(900 + i)),
+  reed: [1, 2].map((i) => mkReed(950 + i)),
+  stump: [mkStump()],
+  winston: [person({ w: "#f4eee0", W: "#cfc4a8", b: "#d8d4cc", t: "#6a4a32", T: "#4e3422" })],
+  w1: [person({ w: "#c0503a", W: "#8e3626", s: "#8a5a3a", S: "#6a4028", b: "#8a5a3a" })],
+  w2: [
+    person({
+      w: "#3f7aa0",
+      W: "#2c5a78",
+      h: "#d8d0b8",
+      H: "#a8a08a",
+      s: "#a0704a",
+      S: "#7a5232",
+      b: "#a0704a",
+    }),
+  ],
+  w3: [
+    person({
+      w: "#5f8a4a",
+      W: "#446a34",
+      h: "#3a3a3a",
+      H: "#222",
+      s: "#5a3420",
+      S: "#3e2214",
+      b: "#5a3420",
+    }),
+  ],
+  w4: [
+    person({
+      w: "#e0b040",
+      W: "#b08a2a",
+      h: "#c0503a",
+      H: "#8e3626",
+      s: "#7a4a2c",
+      S: "#5a321c",
+      b: "#7a4a2c",
+    }),
+  ],
+  hen: [
+    grid(["....rk.", "...kwwy", "k.kwwwk", "kwwwwwk", ".kwwWk.", "..y.y.."], {
+      k: "#2a1a12",
+      w: "#f4eee0",
+      W: "#c8bea8",
+      r: "#c0382a",
+      y: "#e0a030",
+    }),
+    grid(["....rk.", "...kbby", "k.kbbbk", "kbbbbbk", ".kbbBk.", "..y.y.."], {
+      k: "#2a1a12",
+      b: "#a0522d",
+      B: "#7a3a1e",
+      r: "#c0382a",
+      y: "#e0a030",
+    }),
+  ],
+  dog: [
+    grid(
+      [
+        ".......kk.",
+        "......kddk",
+        "k....kddde",
+        ".kkkkkddk.",
+        "kdddddddk.",
+        "kddDDddk..",
+        ".kdk.kdk..",
+        ".kk..kk...",
+      ],
+      { k: "#2a1a12", d: "#c89a5a", D: "#a07a40", e: "#2a1a12" },
+    ),
+  ],
+};
+const pick = (k, i) => SPR[k][Math.abs(i) % SPR[k].length];
+const ANI = {
+  toucan: grid(
+    [
+      "...kkkk......",
+      "..kbbbbk.....",
+      "..kbwbbkkkkk.",
+      "..kyyyooooogk",
+      "..kyyykkkkkk.",
+      "..kbybbk.....",
+      "..kbbbbk.....",
+      "...kbbk......",
+      "..ktttttttt..",
+      "..........t..",
+    ],
+    { k: "#1a1210", b: "#22201e", w: "#e8e8e0", y: "#f0d040", o: "#e8702a", g: "#5a9a3a", t: "#6a4a2a" },
+  ),
+  monkey: grid(
+    [
+      "..kkk...",
+      ".kbbbk..",
+      ".kbfbk..",
+      "..kbk...",
+      ".kbbbk..",
+      "kbbbbbk.",
+      "kbbbbbkk",
+      ".kbkbk.k",
+      "........k",
+      "tttttttt",
+    ],
+    { k: "#120c0a", b: "#2a201a", f: "#5a3a2a", t: "#6a4a2a" },
+  ),
+  coati: grid(
+    [
+      "kk..........",
+      "tk......kk..",
+      "kt.....kddk.",
+      ".tk..kkdddDe",
+      "..kkddddddk.",
+      "..kdddddddk.",
+      "...kdk..kdk.",
+      "...kk...kk..",
+    ],
+    { k: "#2a1a12", t: "#c89a62", d: "#9a6a3a", D: "#c8a070", e: "#1a1210" },
+  ),
+  iguana: grid(["..........kk..", "kk......kkggk.", "..kkk.kkggggek", "....kkgggggk..", "......kgkkgk.."], {
+    k: "#1e2a12",
+    g: "#6a9a3a",
+    e: "#1a1210",
+  }),
+  heron: grid(
+    [
+      "....kk..",
+      "...kwwk.",
+      "...kwwyy",
+      "....kwk.",
+      "....kwk.",
+      "...kwwk.",
+      "..kwwwwk",
+      "..kwwwk.",
+      "...kwk..",
+      "....k...",
+      "....k...",
+      "...kk...",
+    ],
+    { k: "#3a3a3a", w: "#f4f4ee", y: "#e0b030" },
+  ),
+  frog: grid([".r.r.", "kgggk", "gGgGg", ".g.g."], {
+    k: "#1a2a10",
+    g: "#4ab83a",
+    G: "#2a7a2a",
+    r: "#e02a2a",
+  }),
+  morpho: grid(["bb.bb", "bBkBb", ".b.b."], { b: "#2a8ae8", B: "#5ab8ff", k: "#1a1210" }),
+  macaw: grid(
+    [
+      "..kkk...",
+      ".krrrk..",
+      ".krwyk..",
+      "..krrk..",
+      "..kryk..",
+      "..kbbk..",
+      "...kbk..",
+      "...kk...",
+      "..tttt..",
+    ],
+    { k: "#1a1210", r: "#d8302a", w: "#f4f4ee", y: "#f0c030", b: "#2a6ad8", t: "#6a4a2a" },
+  ),
+  cow: grid(
+    [
+      "..kk...........",
+      ".kwwk..kkkk....",
+      "kwwwwkkwwwwkkkk.",
+      "kewwwwwwwwwwwwk.",
+      ".kkwwwwwwwwwwwk.",
+      "...kwwwwwwwwWWk.",
+      "...kwWkkkkkwWk..",
+      "...kwk.....kwk..",
+      "...kk......kk...",
+    ],
+    { k: "#3a3a32", w: "#e8e4d8", W: "#b8b2a4", e: "#1a1210" },
+  ),
+  horse: grid(
+    [
+      "kk..........",
+      "kdk.........",
+      "kddkkkkkkkk.",
+      ".kdddddddddk",
+      "..kddddddddk",
+      "..kdk...kdk.",
+      "..kdk...kdk.",
+      "..kk....kk..",
+    ],
+    { k: "#2a1a12", d: "#8a5a32" },
+  ),
+};
