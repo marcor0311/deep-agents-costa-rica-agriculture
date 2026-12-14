@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import patch
 
 from harvest.sim import SimError, Simulation
 from harvest.sim import config as C
@@ -88,6 +89,8 @@ class SimulationTest(unittest.TestCase):
         self.assertEqual(list(days), ["offered", "signed", "delivered", "accepted", "paid"])
         self.assertEqual(days["accepted"] - days["delivered"], C.ACCEPTANCE_DAYS)
         self.assertEqual(days["paid"] - days["accepted"], C.PAYMENT_DAYS)
+        closed = next(entry for entry in sim.snapshot()["closed_contracts"] if entry["id"] == c.id)
+        self.assertEqual(closed["history"], c.history)
         with self.assertRaises(SimError):
             sim.deliver(c.id)
 
@@ -143,6 +146,36 @@ class SimulationTest(unittest.TestCase):
             sim.plant("banana", 1)
         self.assertIn("insolvent", str(caught.exception))
         self.assertEqual(sim.snapshot(), s)  # still readable, unchanged
+
+    def test_penalty_can_end_run_before_month_close(self):
+        sim = Simulation(1)
+        contract = sim.accept_contract(sim.farm.contracts[0].id)
+        contract.deadline_day = 1
+        sim.farm.capital = 0
+        sim.advance(10)
+        s = sim.snapshot()
+        self.assertEqual((s["status"], s["ended_day"]), ("bankrupt", 2))
+        self.assertLess(s["capital_usd"], 0)
+        closed = next(entry for entry in s["closed_contracts"] if entry["id"] == contract.id)
+        self.assertEqual(closed["status"], "failed")
+
+    def test_goal_payment_on_month_end_still_charges_costs(self):
+        sim = staffed()
+        sim.advance(12)
+        contract = self.deliverable(sim)
+        contract.value_usd = C.GOAL_USD
+        sim.accept_contract(contract.id)
+        sim.deliver(contract.id)
+        advance_days = C.ACCEPTANCE_DAYS + C.PAYMENT_DAYS
+        payment_day = sim.farm.day + advance_days
+        capital = sim.farm.capital
+        wages = sum(count * C.WORKERS[role]["wage_month"] for role, count in sim.farm.workers.items())
+        upkeep = sum(plot.hectares * C.CROPS[plot.crop]["upkeep_ha_month"] for plot in sim.farm.plots)
+        with patch.object(C, "MONTH_DAYS", payment_day):
+            sim.advance(advance_days)
+        self.assertEqual(sim.farm.ended_day, payment_day)
+        self.assertEqual(sim.farm.status, "success")
+        self.assertAlmostEqual(sim.farm.capital, capital + C.GOAL_USD - wages - upkeep)
 
     def test_goal_ends_run_with_its_payments(self):
         sim = staffed()

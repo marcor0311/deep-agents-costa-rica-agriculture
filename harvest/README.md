@@ -27,6 +27,12 @@ El panel muestra el correo de la cuenta activa de Codex si está disponible. **C
 
 `.venv/bin/python -m harvest` usa esa sesión para ejecutar el gestor y el agrónomo con `gpt-6-luna`. Cada ejecución consume cuota de Codex.
 
+## Cierre de una corrida
+
+El simulador registra la entrega, la aceptación y el pago por separado. La aceptación ocurre 7 días después de la entrega y el pago 30 días después de la aceptación. Ambos plazos son parámetros provisionales. La consulta de la corrida conserva los contratos cerrados y el detalle de los pagos.
+
+Cada día se contabilizan los cobros y las multas, y al cierre del mes se descuentan además los salarios y el mantenimiento. Tras esos movimientos, una caja negativa cierra la corrida por insolvencia. Si la caja sigue solvente, la corrida termina por objetivo cumplido o por vencimiento del plazo.
+
 ## Qué observar
 
 1. En [__main__.py](__main__.py), `get_farm_status` devuelve los datos iniciales. Identificá qué precios y fechas de cosecha faltan antes de leer la recomendación.
