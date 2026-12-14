@@ -25,11 +25,16 @@
         >Harvest
       </h1>
       <p>Don Winston's farm · Siquirres, Limón</p>
-      <p class="date">Year 1 · Day 1 · 07:00</p>
+      <p class="date" id="sim-date">Year 1 · Day 1 · 07:00</p>
     </header>
-    <div class="card stats">
-      <span>Capital</span><b>$100,000</b><span>Exports</span><b>$0 / $500,000</b><span>Land</span
-      ><b>30 ha</b>
+    <div class="card stats" aria-live="polite">
+      <span>Capital</span><b id="sim-capital">$100,000</b><span>Exports</span
+      ><b id="sim-exports">$0 / $500,000</b><span>Land</span><b>30 ha</b>
+      <div class="sim-actions" id="sim-actions" hidden>
+        <button id="sim-advance" type="button">Next day</button
+        ><button id="sim-reset" type="button">Reset demo</button>
+      </div>
+      <p class="sim-status" id="sim-status" role="status"></p>
     </div>
     <details class="card">
       <summary>Map key</summary>
@@ -75,6 +80,7 @@
     <script src="terrain.js"></script>
     <script src="buildings.js"></script>
     <script src="scene.js"></script>
+    <script src="sim.js"></script>
     <script src="agent.js"></script>
     <script src="camera.js"></script>
   </body>

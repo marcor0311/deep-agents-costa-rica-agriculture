@@ -10,6 +10,8 @@ const put = (u, v, f) => {
   items.push({ k: P(u, v)[1], f });
 };
 async function build(prog) {
+  items.length = 0;
+  shadows.length = 0;
   for (let y = 0; y < H; y++) {
     groundRow(y);
     if (prog && (y & 63) === 0) {
@@ -31,7 +33,9 @@ async function build(prog) {
       for (let j = 0; j < rows; j++) {
         const u = left + ((i + 0.5) * (right - left)) / cols;
         const v = top + ((j + 0.5) * (bottom - top)) / rows;
-        add(u, v, pick(sprite, Math.floor(rnd() * SPR[sprite].length)), [radius, Math.round(radius * 0.4)]);
+        // Draw the index first so a field's look never depends on another field's fruit.
+        const index = Math.floor(rnd() * SPR[sprite].length);
+        add(u, v, pick(fruiting[crop] ? sprite : sprite + "Bare", index), [radius, Math.round(radius * 0.4)]);
       }
   }
   // protected forest (right side) and woods outside along the river

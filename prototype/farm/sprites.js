@@ -193,7 +193,7 @@ function mkPine(seed, fruit) {
   }
   return s.outline(C("#22301c"));
 }
-function mkBan(seed) {
+function mkBan(seed, fruit = true) {
   rs = seed;
   const s = new Spr(60, 54, 30, 51),
     ST = CS(["#4e5a28", "#6a7a34", "#8a9a48", "#a8b460"]);
@@ -227,6 +227,7 @@ function mkBan(seed) {
       }
     }
   }
+  if (!fruit) return s.outline(C("#1a2e14"));
   for (let r = 0; r < 4; r++) {
     const w = 4 - Math.floor(r / 2);
     for (let c = 0; c < w; c++) {
@@ -240,7 +241,7 @@ function mkBan(seed) {
   sline(s, 3, -18, 3, -10, C("#6a7a34"));
   return s.outline(C("#1a2e14"));
 }
-function mkCac(seed) {
+function mkCac(seed, fruit = true) {
   rs = seed;
   const s = new Spr(40, 44, 20, 41);
   trunk(s, 0, -13, 1, BARK);
@@ -257,6 +258,7 @@ function mkCac(seed) {
     s.p(x, y, C("#b05a3a"));
     s.p(x + 1, y, C("#c8704a"));
   }
+  if (!fruit) return s.outline(C("#16260f"));
   const PC = [
     ["#e0b040", "#f0d070", "#b88a2a"],
     ["#d07a2a", "#e89a48", "#a85a1e"],
@@ -400,6 +402,10 @@ const SPR = {
   pin: [1, 2, 3, 4, 5, 6].map((i) => mkPine(300 + i, true)),
   ban: [1, 2, 3].map((i) => mkBan(400 + i)),
   cac: [1, 2, 3].map((i) => mkCac(500 + i)),
+  // The same plants once harvested: identical leaves, no fruit.
+  pinBare: [1, 2, 3, 4, 5, 6].map((i) => mkPine(300 + i, false)),
+  banBare: [1, 2, 3].map((i) => mkBan(400 + i, false)),
+  cacBare: [1, 2, 3].map((i) => mkCac(500 + i, false)),
   bush: [1, 2, 3, 4].map((i) => mkBush(600 + i)),
   grass: [1, 2, 3].map((i) => mkGrass(700 + i)),
   fern: [1, 2].map((i) => mkFern(800 + i)),

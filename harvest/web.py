@@ -12,8 +12,11 @@ from urllib.parse import urlsplit
 from langsmith import tracing_context
 
 from .__main__ import plan
+from .sim import SimError
+from .sim.demo import demo
 from .luna import CHATGPT_ONLY, MODEL, chatgpt_connected, chatgpt_email, codex_environment
 
+MAX_ADVANCE_DAYS = 365
 FARM = Path(__file__).resolve().parents[1] / "prototype" / "farm"
 
 
@@ -22,6 +25,8 @@ class FarmServer(ThreadingHTTPServer):
         super().__init__(("127.0.0.1", port), FarmHandler)
         self.host = f"127.0.0.1:{self.server_port}"
         self.operation = Lock()
+        self.sim_lock = Lock()
+        self.sim = demo()
 
     def sign_in(self):
         try:
@@ -64,13 +69,18 @@ class FarmHandler(SimpleHTTPRequestHandler):
             self.path = "/index.html"
         if self.path not in {
             "/index.html", "/farm.css", "/raster.js", "/sprites.js", "/terrain.js",
-            "/buildings.js", "/scene.js", "/camera.js", "/agent.js",
+            "/buildings.js", "/scene.js", "/camera.js", "/agent.js", "/sim.js",
         }:
             self.send_error(404)
             return None
         return super().send_head()
 
     def do_GET(self):
+        if self.path == "/api/sim":
+            if not self.local_host():
+                return self.reply(403, error="Open Harvest on 127.0.0.1.")
+            with self.server.sim_lock:
+                return self.reply(200, **self.server.sim.snapshot())
         if self.path != "/api/agent":
             return super().do_GET()
         if not self.local_host():
@@ -86,6 +96,8 @@ class FarmHandler(SimpleHTTPRequestHandler):
     def do_POST(self):
         if not self.local_host() or self.headers.get("Origin") != f"http://{self.headers['Host']}":
             return self.reply(403, error="Open Harvest on 127.0.0.1.")
+        if self.path in ("/api/sim/advance", "/api/sim/reset"):
+            return self.simulate()
         if self.path not in ("/api/login", "/api/plan"):
             return self.reply(404, error="Unknown action.")
         if not self.server.operation.acquire(blocking=False):
@@ -113,6 +125,27 @@ class FarmHandler(SimpleHTTPRequestHandler):
         if self.path == "/api/login":
             return self.reply(202 if login_started else 200)
         self.reply(200, report=report, plan=strategy)
+
+    def simulate(self):
+        """Advance the local demo or restart it from its fixed seed."""
+        try:
+            length = int(self.headers.get("Content-Length") or 0)
+            body = json.loads(self.rfile.read(length) or b"{}") if length else {}
+            days = int(body.get("days", 1))
+        except (ValueError, TypeError, AttributeError):
+            return self.reply(400, error="Send days as a whole number.")
+        if not 1 <= days <= MAX_ADVANCE_DAYS:
+            return self.reply(400, error=f"Advance between 1 and {MAX_ADVANCE_DAYS} days.")
+        with self.server.sim_lock:
+            try:
+                if self.path == "/api/sim/reset":
+                    self.server.sim = demo()
+                else:
+                    self.server.sim.advance(days)
+            except SimError as error:
+                return self.reply(409, error=str(error))
+            return self.reply(200, **self.server.sim.snapshot())
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
