@@ -27,7 +27,7 @@ function zone(u, v) {
   return "wild";
 }
 const PAL = {
-  wild: CS(["#b08e4a", "#c4a258", "#d4b266", "#e0c278"]),
+  wild: CS(["#97a052", "#b4b65d", "#cfbf70", "#e6cd84"]),
   out: CS(["#7e8248", "#8e9252", "#9ea05c"]),
   forest: CS(["#3e4a24", "#4c5a2c", "#5c6a34"]),
   owood: CS(["#46522a", "#546230", "#627238"]),
@@ -36,7 +36,7 @@ const PAL = {
   yard: CS(["#ceaa70", "#dab880", "#e4c48e"]),
   soil: CS(["#5a2e22", "#6a3a2c", "#784434", "#86503e"]),
   bund: CS(["#a08442", "#b4964e", "#c6a85c"]),
-  water: CS(["#3496a0", "#40a8ae", "#4eb8ba", "#5cc6c2"]),
+  water: CS(["#206978", "#278e91", "#40b3a7", "#75daca"]),
   bank: CS(["#6e5e3c", "#7e6c46", "#8e7a50"]),
 };
 const FUR = C("#44221a"),
@@ -63,8 +63,8 @@ function groundRow(y) {
     switch (z) {
       case "wild":
       case "out": {
-        c = tone(PAL[z], 0.15 + n * 0.7 + (r - 0.5) * 0.12, x, y);
-        if (r < 0.014 || h2(x, y + 1) < 0.014) c = TUFT[(x >> 1) & 1];
+        c = tone(PAL[z], 0.15 + vn(u * 0.36, v * 0.36) * 0.65 + n * 0.12, x, y);
+        if (r < 0.005 || h2(x, y + 1) < 0.005) c = TUFT[(x >> 1) & 1];
         else if (r > 0.994) c = LIT;
         break;
       }
@@ -77,8 +77,14 @@ function groundRow(y) {
       case "path": {
         c = tone(PAL.road, 0.25 + n * 0.5 + (r - 0.5) * 0.2, x, y);
         const e = z === "road" ? Math.min(v - 11, 11.8 - v, u < 0 ? 1 : 9) : Math.min(u - 16, 16.6 - u);
-        if (e < 0.05) c = EDGE;
-        if (z === "road" && u > 0 && (Math.abs(v - 11.25) < 0.035 || Math.abs(v - 11.55) < 0.035))
+        if (e < 0.04 + n * 0.04) c = EDGE;
+        else if (e < 0.11) c = LIT;
+        if (
+          z === "road" &&
+          u > 0 &&
+          n > 0.24 &&
+          (Math.abs(v - 11.25) < 0.035 || Math.abs(v - 11.55) < 0.035)
+        )
           c = PAL.road[0];
         if (r < 0.008) c = C("#f6e2b4");
         break;
@@ -93,9 +99,9 @@ function groundRow(y) {
         break;
       case "water": {
         const d = Math.abs(u - riverU(v));
-        c = tone(PAL.water, 0.85 - d * 1.6 + (n - 0.5) * 0.3, x, y);
+        c = tone(PAL.water, 0.18 + d * 1.65 + (n - 0.5) * 0.3, x, y);
         if (Math.sin(v * 8 + u * 2 + n * 6) > 0.96 && r < 0.5) c = HI;
-        if (d > 0.44) c = PAL.water[0];
+        if (d > 0.46) c = HI;
         break;
       }
       case "bank":

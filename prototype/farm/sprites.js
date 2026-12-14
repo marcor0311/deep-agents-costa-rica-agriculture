@@ -132,20 +132,20 @@ function mkPalm(seed) {
     tx = x;
     ty = y;
   }
-  const FR = CS(["#24461e", "#356428", "#4c8434", "#6aa444", "#8cc256"]);
+  const FR = CS(["#183e31", "#376438", "#608c37", "#91b544", "#c2cf5d"]);
   for (let k = 0; k < 10; k++) {
     const a = -Math.PI + (k / 9) * Math.PI + (rnd() - 0.5) * 0.25,
-      L = 17 + rnd() * 7,
+      L = 20 + rnd() * 9,
       lit = 0.75 - Math.cos(a) * 0.25 - (k % 2) * 0.15;
     for (let i = 0; i <= L; i++) {
       const t = i / L,
         x = tx + Math.cos(a) * i,
         y = ty + Math.sin(a) * i * 0.75 + t * t * 14;
       s.p(x, y, tone(FR, lit - 0.2, i, k));
-      const ln = Math.max(1, 4 * (1 - t * 0.7)),
+      const ln = Math.max(1, 5 * (1 - t * 0.55)),
         nx = -Math.sin(a),
         ny = Math.cos(a);
-      if (i % 2 === 0)
+      if (i % 4 !== 3)
         for (let j = 1; j <= ln; j++) {
           s.p(x + nx * j * 0.8, y + ny * j * 0.8 + j * 0.6, tone(FR, lit + 0.1 - j * 0.06, i, j));
           s.p(x - nx * j * 0.8, y - ny * j * 0.8 + j * 0.6, tone(FR, lit - 0.1 - j * 0.06, i + 1, j));

@@ -4,7 +4,7 @@ const items = [],
 const add = (u, v, s, sh, lift = 0) => {
   const [x, y] = P(u, v);
   items.push({ k: y + (lift ? 1 : 0), f: () => stamp(s, x, y - lift) });
-  if (sh) shadows.push([x + 2, y, sh[0], sh[1]]);
+  if (sh) shadows.push([x + Math.round(sh[0] * 0.55), y + 1, sh[0], sh[1]]);
 };
 const put = (u, v, f) => {
   items.push({ k: P(u, v)[1], f });
@@ -41,7 +41,7 @@ async function build(prog) {
           vv = v + (rnd() - 0.5) * step * 0.8;
         if (
           zone(uu, vv) !== z ||
-          Math.abs(uu - riverU(vv)) < 1.3 ||
+          Math.abs(uu - riverU(vv)) < 1.68 ||
           (uu > 41 && uu < 47 && vv > 5 && vv < 11) ||
           (uu > 10 && uu < 16 && vv > 30.5)
         )
@@ -109,13 +109,17 @@ async function build(prog) {
       z = zone(u, v),
       r = rnd();
     if (z === "wild") {
+      // Keep a clear sightline from the yard to the fields.
       if (u < 8.2 && v > 5.6 && v < 11.2) continue;
+      const grove = vn(u * 0.43, v * 0.43);
+      if (grove < 0.43 || (u < 22 && v > 6 && v < 16 && r > 0.42)) continue;
       if (r < 0.38) add(u, v, pick("grass", n));
-      else if (r < 0.62) add(u, v, pick("bush", n), [6, 2]);
+      else if (r < 0.56) add(u, v, pick("bush", n), [6, 2]);
+      else if (r < 0.63) add(u, v, pick("fern", n));
       else if (r < 0.66) add(u, v, pick("stump", 0));
       else if (r < 0.69) add(u, v, pick("rock", n));
-      else if (r < 0.71) add(u, v, pick("tree", n), [14, 5]);
-      else if (r < 0.725) add(u, v, pick("palm", n), [10, 3]);
+      else if (r < 0.735) add(u, v, pick("tree", n), [14, 5]);
+      else if (r < 0.754) add(u, v, pick("palm", n), [10, 3]);
     } else if (z === "out") {
       if (r < 0.32) add(u, v, pick("grass", n));
       else if (r < 0.45) add(u, v, pick("bush", n), [6, 2]);
@@ -185,7 +189,7 @@ async function build(prog) {
   for (const [x, y, rx, ry] of shadows)
     for (let j = -ry; j <= ry; j++)
       for (let i = -rx; i <= rx; i++)
-        if ((i * i) / (rx * rx) + (j * j) / (ry * ry) <= 1) mul(x + i, y + j, 0.72);
+        if ((i * i) / (rx * rx) + (j * j) / (ry * ry) <= 1) mul(x + i + j, y + j, 0.65);
   for (const [u0, v0, u1, v1] of [
     [0.4, 7, 3.8, 9.3],
     [5.4, 6.7, 7.4, 8.3],
