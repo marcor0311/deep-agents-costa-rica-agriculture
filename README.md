@@ -1,16 +1,16 @@
 # Harvest
 
-**Benchmarking Long-Horizon AI Agents Through Agricultural Simulation.**
+![Isometric pixel-art view of Don Winston’s farm in Siquirres, Limón, with his raised wooden house, pickup truck, and pineapple, banana, and cacao plots](docs/images/don-winston-farm.png)
 
-> **Can an AI agent turn Don Winston's small Costa Rican farm into a $500,000 agricultural export business in three years?**
+*Don Winston’s farm in Siquirres, Limón, Costa Rica.*
 
-Harvest is a planned visual simulation environment for experimenting with, evaluating and improving long-horizon AI agents. A single agent manages a family farm in Limón, Costa Rica, and has three simulated years to reach one goal.
+**Can one AI agent earn USD 500,000 in paid exports from Don Winston’s farm in three simulated years?**
 
-The purpose is not to build a video game. It is to build a dynamic, reproducible, observable and objectively measurable environment for **Agent Harness Engineering**.
+Harvest is an agricultural simulation for benchmarking long-horizon AI agents. The agent inherits a 30-hectare farm with three planted crops, a small pickup truck, and USD 100,000 in starting capital. Its decisions about planting, labor, and export contracts shape what happens on the farm.
 
-**One agent. One farm. One goal.**
+[The challenge](#2-the-challenge) · [How the simulation works](#4-simulation-mechanics) · [Agent benchmarking](#11-agent-benchmarking) · [Run Harvest locally](harvest/README.md)
 
-> **Status:** Harvest is in the **conceptual design phase**. A [visual prototype](prototype/farm/index.html) shows the initial farm. The simulator and benchmark are still in design. All economic, agricultural, commercial and probabilistic values in this document are initial design proposals and still need calibration.
+The [farm prototype](prototype/farm/index.html), seeded simulator, and first Deep Agent exercise are available. The benchmark is in development, and the scenario values below still need calibration.
 
 ---
 
@@ -381,7 +381,7 @@ The first version is deliberately small:
 
 ## 13. Current Project Status
 
-Harvest is a **design-stage project**. This README is its founding document and conceptual specification.
+The visual prototype, seeded simulation engine, and read-only Deep Agent exercise are the current foundations. The rest of this README describes the intended benchmark and scenario.
 
 Open [prototype/farm/index.html](prototype/farm/index.html) locally to explore the static map. To connect ChatGPT from Don Winston's house, follow the [Harvest setup](harvest/README.md#desde-la-finca) and serve the map with `.venv/bin/python -m harvest.web`. The agent exercise uses a fixed farm snapshot.
 
@@ -389,7 +389,6 @@ Open [prototype/farm/index.html](prototype/farm/index.html) locally to explore t
 - Use **House**, **Crops** and **Map** for close-ups and the full property. On larger displays, **Overview** frames the house and all three fields. Double-click to return home.
 - On desktop, open **Map key** for land use or click the minimap to move.
 - Every economic, agricultural, commercial and probabilistic value is a proposal pending calibration.
-- The technical architecture has not been decided.
 
 The house and yard are original pixel art drawn in code. The raised timber structure draws on the UCR [Caribbean history mural guide](https://www.ucr.ac.cr/medios/documentos/2022/guia-didactica-mural-historico-del-caribe-costarricense.pdf#page=7). The wooden railings and tropical courtyard draw on the UCR exhibition [Caribe caliente](https://www.cu.ucr.ac.cr/galeria-cu/exposiciones-2021/caribe-caliente.html).
 
