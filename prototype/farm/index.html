@@ -16,27 +16,31 @@
       aria-label="Isometric pixel-art map of Don Winston's farm. Drag to move, scroll to zoom."
     ></canvas>
     <div id="load">Preparing the farm…</div>
-    <div class="card" style="left: 20px; top: 20px">
+    <header class="card">
       <h1>Harvest</h1>
       <p>Don Winston's farm · Siquirres, Limón</p>
       <p style="opacity: 0.75; font-size: 13px">Year 1 · Day 1 · Monday 07:00</p>
-    </div>
-    <div class="card stats" style="right: 20px; top: 20px">
+    </header>
+    <div class="card stats">
       <span>Capital</span><b>$100,000</b><span>Exports</span><b>$0 / $500,000</b><span>Land</span
       ><b>30 ha</b>
     </div>
-    <div class="card legend" style="left: 20px; bottom: 20px">
-      <span><i style="background: #d6b468"></i>Undeveloped farmland · 17 ha</span>
-      <span><i style="background: #d8a43a"></i>Pineapple · 1 ha</span>
-      <span><i style="background: #9ab84a"></i>Banana · 1 ha</span>
-      <span><i style="background: #a8502a"></i>Cacao · 1 ha</span>
-      <span><i style="background: #3f6a32"></i>Protected forest &amp; river · 6 ha</span>
-      <span><i style="background: #8a5a32"></i>Fixed boundary · 30 ha</span>
-      <span><i style="background: #e6c690"></i>House &amp; yard · 1 ha</span>
-    </div>
-    <div class="ctrl" style="top: 118px">
+    <details class="card">
+      <summary>Map key</summary>
+      <div class="legend">
+        <span><i style="background: #b4b65d"></i>Undeveloped farmland · 17 ha</span>
+        <span><i style="background: #d8a43a"></i>Pineapple · 1 ha</span>
+        <span><i style="background: #9ab84a"></i>Banana · 1 ha</span>
+        <span><i style="background: #a8502a"></i>Cacao · 1 ha</span>
+        <span><i style="background: #3f6a32"></i>Protected forest &amp; river · 6 ha</span>
+        <span><i style="background: #8a5a32"></i>Fixed boundary · 30 ha</span>
+        <span><i style="background: #e6c690"></i>House &amp; yard · 1 ha</span>
+      </div>
+    </details>
+    <div class="ctrl">
       <button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button
-      ><button id="fit">Whole farm</button><button id="home">House</button>
+      ><button id="fields">Crops</button><button id="fit">Whole farm</button
+      ><button id="home">House</button>
     </div>
     <canvas id="mini" width="220" height="128" aria-label="Minimap"></canvas>
     <div id="tip" class="card" hidden></div>

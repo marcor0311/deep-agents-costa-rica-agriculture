@@ -4,7 +4,7 @@ body {
   height: 100%;
   overflow: hidden;
   background: #2a3a24;
-  font-family: "Pixelify Sans", monospace;
+  font-family: "Pixelify Sans", system-ui;
   color: #3a2418;
   user-select: none;
 }
@@ -69,26 +69,31 @@ body {
   box-shadow: 4px 4px 0 #3a2418;
   background: #2a3a24;
   cursor: pointer;
+  touch-action: none;
   image-rendering: pixelated;
 }
 #tip {
   position: fixed;
   left: 50%;
-  bottom: 20px;
+  bottom: 80px;
   transform: translateX(-50%);
   font-size: 15px;
-  white-space: nowrap;
+  width: max-content;
+  max-width: 80vw;
+  text-align: center;
   pointer-events: none;
 }
 .ctrl {
   position: fixed;
-  right: 20px;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
   display: flex;
   gap: 6px;
 }
 .ctrl button {
   font: inherit;
-  font-size: 18px;
+  font-size: 16px;
   min-width: 44px;
   height: 44px;
   background: #f4e6c4;
@@ -114,12 +119,89 @@ body {
   color: #f4e6c4;
   font-size: 22px;
 }
-@media (max-width: 700px) {
-  .legend,
-  #mini {
+
+header {
+  left: 16px;
+  top: 16px;
+}
+header h1 {
+  color: #365831;
+}
+.stats {
+  top: 16px;
+  right: 16px;
+}
+.stats b {
+  font-weight: 700;
+}
+details {
+  bottom: 20px;
+  left: 20px;
+}
+summary {
+  cursor: pointer;
+}
+.legend {
+  margin-top: 12px;
+}
+.ctrl {
+  white-space: nowrap;
+}
+.ctrl button:hover,
+.ctrl button[aria-pressed="true"] {
+  background: #365831;
+  color: #fff4cf;
+}
+#mini {
+  width: 164px;
+}
+@media (max-width: 900px), (max-height: 540px) {
+  #mini,
+  details,
+  header p:first-of-type {
     display: none;
   }
+  .card {
+    padding: 6px 8px;
+    border-width: 2px;
+    box-shadow: 2px 2px #3a2418;
+  }
+  header {
+    top: 8px;
+    left: 8px;
+  }
   .card h1 {
-    font-size: 22px;
+    font-size: 20px;
+  }
+  header p:last-child {
+    font-size: 12px !important;
+    max-width: 115px;
+  }
+  .stats {
+    top: 8px;
+    right: 8px;
+    font-size: 12px;
+    column-gap: 6px;
+  }
+  .ctrl {
+    bottom: max(12px, env(safe-area-inset-bottom));
+    gap: 4px;
+  }
+  .ctrl button {
+    font-size: 14px;
+    padding: 0 6px;
+    border-width: 2px;
+  }
+}
+@media (max-width: 370px) {
+  .stats {
+    font-size: 11px;
+  }
+  header p:last-child {
+    max-width: 90px;
+  }
+  .ctrl button {
+    font-size: 12px;
+    padding: 0 4px;
   }
 }

@@ -7,7 +7,16 @@ if (typeof window !== "undefined" && window.document) {
   let wc,
     cam = { x: 0, y: 0, z: 3 },
     dpr = 1;
-  const fz = () => Math.min(innerWidth / 2850, innerHeight / 1550);
+  let preset = "start";
+  const availableHeight = () =>
+    Math.max(120, innerHeight - (innerWidth <= 900 || innerHeight <= 540 ? 150 : 192));
+  const fz = () => Math.min((innerWidth - 24) / W, availableHeight() / H);
+  function select(name) {
+    preset = name;
+    for (const id of ["home", "fields", "fit"])
+      document.getElementById(id).setAttribute("aria-pressed", String(id === name));
+    tip.hidden = true;
+  }
   const clamp = () => {
     cam.z = Math.max(Math.min(fz(), 1), Math.min(8, cam.z));
     const [, ay] = P(U0, V0),
@@ -18,6 +27,7 @@ if (typeof window !== "undefined" && window.document) {
     cam.y = Math.max(ay - 100, Math.min(dy, cam.y));
   };
   function draw() {
+    if (!wc) return;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = "#2a3a24";
     ctx.fillRect(0, 0, view.width, view.height);
@@ -32,6 +42,8 @@ if (typeof window !== "undefined" && window.document) {
       Math.round(view.height / 2 - cam.y * z),
     );
     ctx.drawImage(wc, 0, 0);
+    mini.hidden = preset === "fit";
+    if (mini.hidden) return;
     mctx.setTransform(1, 0, 0, 1, 0, 0);
     mctx.imageSmoothingEnabled = true;
     mctx.drawImage(wc, 0, 0, mini.width, mini.height);
@@ -49,22 +61,29 @@ if (typeof window !== "undefined" && window.document) {
     dpr = devicePixelRatio || 1;
     view.width = innerWidth * dpr;
     view.height = innerHeight * dpr;
+    if (preset) return frame(preset);
     clamp();
     draw();
   }
-  const home = () => {
-    const p = P(3.5, 9.5);
-    cam = { x: p[0] + 60, y: p[1] - 10, z: 2 };
+  function frame(name) {
+    select(name);
+    const narrow = innerWidth < 680;
+    // Bounds include the top of the roof and the last row of cacao.
+    const [x, y, w, h] =
+      name === "fit"
+        ? [W / 2, H / 2, W, H]
+        : name === "fields"
+          ? [P(13, 11)[0], P(13, 11)[1], 960, 520]
+          : name === "home" || narrow
+            ? [P(3, 9)[0] + 24, P(3, 9)[1] - 32, 410, 255]
+            : [P(11, 10)[0], P(11, 10)[1] - 32, 1220, 640];
+    const z = Math.min((innerWidth - 24) / w, availableHeight() / h);
+    cam = { x, y: y - 10 / z, z };
     clamp();
     draw();
-  };
-  const fit = () => {
-    const p = P(21, 15);
-    cam = { x: p[0], y: p[1] - 20, z: fz() };
-    clamp();
-    draw();
-  };
+  }
   const zoomAt = (f, sx, sy) => {
+    select(null);
     const wx = cam.x + (sx - innerWidth / 2) / cam.z,
       wy = cam.y + (sy - innerHeight / 2) / cam.z;
     cam.z *= f;
@@ -82,17 +101,21 @@ if (typeof window !== "undefined" && window.document) {
   });
   view.addEventListener("pointermove", (e) => {
     if (drag) {
+      if (preset) select(null);
       cam.x -= (e.clientX - drag.x) / cam.z;
       cam.y -= (e.clientY - drag.y) / cam.z;
       drag = { x: e.clientX, y: e.clientY };
       clamp();
       draw();
     }
+    if (drag || e.pointerType === "touch") return;
     const wx = cam.x + (e.clientX - innerWidth / 2) / cam.z,
       wy = cam.y + (e.clientY - innerHeight / 2) / cam.z,
       fx = (wx - OX) / TW,
       fy = (wy - OY) / TH,
-      t = spot((fx + fy) / 2, (fy - fx) / 2);
+      u = (fx + fy) / 2,
+      v = (fy - fx) / 2,
+      t = u < U0 || u > U1 || v < V0 || v > V1 ? null : spot(u, v);
     tip.hidden = !t;
     tip.textContent = t || "";
   });
@@ -114,6 +137,7 @@ if (typeof window !== "undefined" && window.document) {
     { passive: false },
   );
   const miniGo = (e) => {
+    select(null);
     const r = mini.getBoundingClientRect();
     cam.x = ((e.clientX - r.left) / r.width) * W;
     cam.y = ((e.clientY - r.top) / r.height) * H;
@@ -139,16 +163,17 @@ if (typeof window !== "undefined" && window.document) {
     else if (k === "arrowdown" || k === "s") cam.y += s;
     else if (k === "+" || k === "=") return zoomAt(1.25, innerWidth / 2, innerHeight / 2);
     else if (k === "-") return zoomAt(0.8, innerWidth / 2, innerHeight / 2);
-    else if (k === "f") return fit();
+    else if (k === "f") return frame("fit");
     else return;
+    select(null);
     e.preventDefault();
     clamp();
     draw();
   });
+  view.addEventListener("dblclick", () => frame("start"));
   document.getElementById("zin").onclick = () => zoomAt(1.25, innerWidth / 2, innerHeight / 2);
   document.getElementById("zout").onclick = () => zoomAt(0.8, innerWidth / 2, innerHeight / 2);
-  document.getElementById("fit").onclick = fit;
-  document.getElementById("home").onclick = home;
+  for (const id of ["home", "fields", "fit"]) document.getElementById(id).onclick = () => frame(id);
   const ld = document.getElementById("load");
   build((f) => {
     ld.textContent = "Preparing the farm… " + Math.round(f * 100) + "%";
@@ -161,7 +186,6 @@ if (typeof window !== "undefined" && window.document) {
     document.getElementById("load").remove();
     addEventListener("resize", resize);
     resize();
-    home();
   });
 } else {
   globalThis.__p = build().then(() => ({ W, H, items: items.length, buf }));

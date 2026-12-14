@@ -113,7 +113,7 @@ async function build(prog) {
       // Keep a clear sightline from the yard to the fields.
       if (u < 8.2 && v > 5.6 && v < 11.2) continue;
       const grove = vn(u * 0.43, v * 0.43);
-      if (grove < 0.43 || (u < 22 && v > 6 && v < 21 && r > 0.42)) continue;
+      if (grove < 0.43 || (u < 24 && v > 2 && v < 22 && r > 0.42)) continue;
       if (r < 0.38) add(u, v, pick("grass", n));
       else if (r < 0.56) add(u, v, pick("bush", n), [6, 2]);
       else if (r < 0.63) add(u, v, pick("fern", n));
@@ -171,13 +171,13 @@ async function build(prog) {
   put(3.4, 11.7, truck);
   put(5.4, 9.9, () => tank(5.4, 9.9));
   put(0.3, 9.4, line2);
-  add(4.6, 10.5, pick("palm", 0), [10, 3]);
+  add(5.15, 10.65, pick("palm", 0), [10, 3]);
   add(0.5, 6.3, pick("palm", 1), [10, 3]);
   add(7.6, 6.2, pick("palm", 2), [10, 3]);
-  add(1.25, 10.55, pick("winston", 0), [4, 2]);
+  add(0.45, 10.65, pick("winston", 0), [4, 2]);
   add(10.55, 8.6, pick("w1", 0), [4, 2]);
   add(19, 11.45, pick("w2", 0), [4, 2]);
-  add(10.55, 16, pick("w3", 0), [4, 2]);
+  add(10.1, 15.6, pick("w3", 0), [4, 2]);
   add(4.1, 11.95, pick("w4", 0), [4, 2]);
   add(3.2, 10.6, pick("hen", 0));
   add(3.7, 10.4, pick("hen", 1));
