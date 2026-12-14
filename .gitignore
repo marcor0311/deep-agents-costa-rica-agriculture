@@ -1,1 +1,6 @@
 reference-art.png
+
+.venv/
+__pycache__/
+.env
+.env.*
