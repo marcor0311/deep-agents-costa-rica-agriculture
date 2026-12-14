@@ -64,6 +64,8 @@ The agent decides how to reach the goal. Crops, workers, budget, environmental c
 
 The existing plantations are established and can produce income early in the simulation. Most of the agricultural land is undeveloped, and the agent can expand cultivation as resources allow.
 
+The farm's 30 hectares are fixed. The agent cannot buy, rent or annex more land: growth means making better use of the 20 agricultural hectares it already has.
+
 *All initial parameters are design proposals subject to calibration.*
 
 ---
