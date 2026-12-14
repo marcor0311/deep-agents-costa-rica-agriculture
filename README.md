@@ -383,7 +383,7 @@ The first version is deliberately small:
 
 Harvest is a **design-stage project**. This README is its founding document and conceptual specification.
 
-Open [prototype/farm/index.html](prototype/farm/index.html) locally in a browser. No build or server is required. The map is static and the figures are examples. The agent, simulator and benchmark are still planned.
+Open [prototype/farm/index.html](prototype/farm/index.html) locally in a browser. No build or server is required. The map is static and the figures are examples. A separate [Deep Agents exercise](harvest/README.md) inspects a fixed farm snapshot and proposes a 30-day plan. The simulator and benchmark are still planned.
 
 - Drag to pan. Use the wheel or +/− to zoom.
 - Use **House**, **Crops** and **Map** for close-ups and the full property. On larger displays, **Overview** frames the house and all three fields. Double-click to return home.
