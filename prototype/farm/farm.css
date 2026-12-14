@@ -132,7 +132,8 @@ body,
 }
 .card,
 #mini,
-.ctrl {
+.ctrl,
+#house-panel {
   border: 3px solid var(--ink);
   border-radius: 7px;
   box-shadow:
@@ -188,18 +189,24 @@ header .date {
     0 4px var(--ink),
     inset 0 2px #cc8144;
 }
-.ctrl button {
+.ctrl button,
+#house-panel button,
+#agent-local {
   background: var(--paper);
   border: 2px solid var(--ink);
   border-radius: 4px;
   font-weight: 700;
-  padding: 0 14px;
   box-shadow:
     inset 0 -4px #d99c60,
     inset 0 2px #fff9dd;
 }
+.ctrl button {
+  padding: 0 14px;
+}
 .ctrl button:hover,
-.ctrl button[aria-pressed="true"] {
+.ctrl button[aria-pressed="true"],
+#house-panel button:not(:disabled):hover,
+#house-panel :is(#agent-login, #agent-local) {
   color: var(--paper);
   background: var(--green);
   box-shadow:
@@ -215,5 +222,123 @@ header .date {
   #mini,
   details {
     display: none;
+  }
+}
+
+#view.over-house:not(.drag) {
+  cursor: pointer;
+}
+
+#house-panel {
+  width: min(27rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  margin: auto 1rem auto auto;
+  box-sizing: border-box;
+  padding: 4px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 0.94rem/1.45 system-ui, sans-serif;
+  user-select: text;
+}
+
+#house-panel::backdrop {
+  background: rgb(25 59 53 / 26%);
+}
+
+#house-panel [hidden] {
+  display: none;
+}
+
+.house-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.15rem 0.85rem;
+  color: var(--green);
+  border-bottom: 2px solid #d99555;
+}
+
+.house-heading h2 {
+  margin: 0;
+  font: 700 2rem/1.05 "Pixelify Sans", system-ui, sans-serif;
+}
+
+.house-heading p {
+  margin: 0 0 0.2rem;
+  color: #854527;
+  font: 700 1rem/1.15 "Pixelify Sans", system-ui, sans-serif;
+}
+
+#house-panel button,
+#agent-local {
+  color: var(--green);
+  font: 700 1.05rem/1.2 "Pixelify Sans", system-ui, sans-serif;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 0.6rem 0.85rem 0.75rem;
+  cursor: pointer;
+}
+
+#house-panel :is(button, a):focus-visible {
+  outline: 2px solid #b9602b;
+  outline-offset: 3px;
+}
+
+#house-panel button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+#house-panel .close-panel {
+  width: 44px;
+  padding: 0;
+  font-size: 1.45rem;
+  line-height: 1;
+}
+
+.agent-account {
+  color: var(--green);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  margin: 1rem 1.15rem 0;
+}
+
+#agent-status {
+  margin: 0.8rem 1.15rem 0;
+}
+
+#agent-status:empty {
+  margin: 0;
+}
+
+.agent-actions {
+  display: grid;
+  gap: 0.55rem;
+  margin: 1rem 1.15rem 1.15rem;
+}
+
+#house-panel :is(#agent-login, #agent-local) {
+  text-align: center;
+}
+
+#house-panel :is(#agent-login, #agent-local):not(:disabled):hover {
+  background: #2c674c;
+}
+
+#agent-switch-help {
+  margin: 0 1.15rem 1.15rem;
+  padding-top: 0.85rem;
+  border-top: 2px solid #d99555;
+}
+
+#agent-switch-help p {
+  margin: 0;
+}
+
+@media (max-width: 540px) {
+  #house-panel {
+    margin: auto auto 0.75rem;
+    width: calc(100% - 1.5rem);
   }
 }

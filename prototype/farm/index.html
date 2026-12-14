@@ -49,11 +49,33 @@
       ><button id="home">House</button>
     </div>
     <canvas id="mini" width="220" height="128" aria-label="Minimap"></canvas>
+    <dialog id="house-panel" aria-labelledby="house-title" lang="es">
+      <div class="house-heading">
+        <div>
+          <p>Casa de Don Winston</p>
+          <h2 id="house-title">Cuenta de ChatGPT</h2>
+        </div>
+        <form method="dialog">
+          <button class="close-panel" aria-label="Cerrar panel" autofocus>×</button>
+        </form>
+      </div>
+      <p class="agent-account" id="agent-email" aria-live="polite">Consultando sesión…</p>
+      <p id="agent-status" role="status"></p>
+      <div class="agent-actions">
+        <a id="agent-local" href="http://127.0.0.1:8000/?house=1" hidden>Abrir Harvest local</a>
+        <button id="agent-login" type="button" lang="en" hidden>Sign in with ChatGPT</button>
+        <button id="agent-switch" type="button" aria-controls="agent-switch-help" aria-expanded="false" hidden>Cambiar de cuenta</button>
+      </div>
+      <div id="agent-switch-help" hidden>
+        <p>En una terminal, cerrá la sesión de Codex con <code>codex logout</code> y ejecutá <code>codex login</code>. Elegí la otra cuenta en el navegador.</p>
+      </div>
+    </dialog>
     <script src="raster.js"></script>
     <script src="sprites.js"></script>
     <script src="terrain.js"></script>
     <script src="buildings.js"></script>
     <script src="scene.js"></script>
+    <script src="agent.js"></script>
     <script src="camera.js"></script>
   </body>
 </html>

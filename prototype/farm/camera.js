@@ -90,28 +90,49 @@ if (typeof window !== "undefined" && window.document) {
     clamp();
     draw();
   };
+  const housePath = new Path2D();
+  const [houseX, houseY] = P(0.8, 10);
+  // Follow the roof, raised gallery and stairs in screen space.
+  for (const [index, [x, y]] of [
+    [-8, -81], [81, -126], [103, -129], [128, -117], [195, -69],
+    [185, -6], [107, 35], [48, 24], [22, 24], [0, -2],
+  ].entries()) {
+    housePath[index === 0 ? "moveTo" : "lineTo"](houseX + x, houseY + y);
+  }
+  housePath.closePath();
+  const overHouse = (e) => wc && ctx.isPointInPath(housePath, e.clientX * dpr, e.clientY * dpr);
   let drag = null;
   view.addEventListener("pointerdown", (e) => {
-    drag = { x: e.clientX, y: e.clientY };
+    if (drag || !e.isPrimary || e.button !== 0) return;
+    drag = { x: e.clientX, y: e.clientY, id: e.pointerId, moved: false };
     view.setPointerCapture(e.pointerId);
     view.classList.add("drag");
   });
   view.addEventListener("pointermove", (e) => {
-    if (drag) {
+    if (!drag) {
+      view.classList.toggle("over-house", overHouse(e));
+    } else if (e.pointerId === drag.id) {
+      if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 5) return;
+      drag.moved = true;
       if (preset) select(null);
       cam.x -= (e.clientX - drag.x) / cam.z;
       cam.y -= (e.clientY - drag.y) / cam.z;
-      drag = { x: e.clientX, y: e.clientY };
+      drag.x = e.clientX;
+      drag.y = e.clientY;
       clamp();
       draw();
     }
   });
-  const up = () => {
+  const up = (e) => {
+    if (e.pointerId !== drag?.id) return;
+    const open = e.type === "pointerup" && !drag.moved && overHouse(e);
     drag = null;
     view.classList.remove("drag");
+    if (open) openHousePanel();
   };
   view.addEventListener("pointerup", up);
   view.addEventListener("pointercancel", up);
+  view.addEventListener("lostpointercapture", up);
   view.addEventListener(
     "wheel",
     (e) => {
@@ -138,6 +159,7 @@ if (typeof window !== "undefined" && window.document) {
   });
   addEventListener("pointerup", () => (md = false));
   addEventListener("keydown", (e) => {
+    if (document.getElementById("house-panel").open) return;
     if (e.target.tagName === "BUTTON" && (e.key === "Enter" || e.key === " ")) return;
     const s = 60 / cam.z,
       k = e.key.toLowerCase();
@@ -158,7 +180,10 @@ if (typeof window !== "undefined" && window.document) {
   document.getElementById("zin").onclick = () => zoomAt(1.25, innerWidth / 2, innerHeight / 2);
   document.getElementById("zout").onclick = () => zoomAt(0.8, innerWidth / 2, innerHeight / 2);
   for (const id of ["home", "fields", "fit", "start"])
-    document.getElementById(id).onclick = () => frame(id);
+    document.getElementById(id).onclick = () => {
+      frame(id);
+      if (id === "home") openHousePanel();
+    };
   const ld = document.getElementById("load");
   build((f) => {
     ld.textContent = "Preparing the farm… " + Math.round(f * 100) + "%";

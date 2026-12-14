@@ -383,7 +383,7 @@ The first version is deliberately small:
 
 Harvest is a **design-stage project**. This README is its founding document and conceptual specification.
 
-Open [prototype/farm/index.html](prototype/farm/index.html) locally in a browser. No build or server is required. The map is static and the figures are examples. The agent, simulator and benchmark are still planned.
+Open [prototype/farm/index.html](prototype/farm/index.html) locally to explore the static map. To connect ChatGPT from Don Winston's house, follow the [Harvest setup](harvest/README.md#desde-la-finca) and serve the map with `.venv/bin/python -m harvest.web`. The agent exercise uses a fixed farm snapshot.
 
 - Drag to pan. Use the wheel or +/− to zoom.
 - Use **House**, **Crops** and **Map** for close-ups and the full property. On larger displays, **Overview** frames the house and all three fields. Double-click to return home.
