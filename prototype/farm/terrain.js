@@ -2,7 +2,9 @@
 const FU = 40,
   FV = 30,
   PROT = 32;
-const F = { pine: [11, 7.5, 16, 11], ban: [16.6, 7.5, 21.6, 11], cac: [11, 11.8, 16, 15.3] };
+// Each established plot spans 40 tiles (one hectare).
+const F = { pine: [11, 3, 16, 11], ban: [16.6, 3, 21.6, 11], cac: [11, 11.8, 16, 19.8] };
+const fields = Object.entries(F);
 const riverU = (v) => 36 + 0.7 * Math.sin(v * 0.28) + 0.35 * Math.sin(v * 1.05 + 1);
 const inFarm = (u, v) => u >= 0 && u <= FU && v >= 0 && v <= FV;
 function zone(u, v) {
@@ -19,11 +21,8 @@ function zone(u, v) {
   if (v >= 11 && v <= 11.8) return "road";
   if (u >= 16 && u <= 16.6) return "path";
   if (v >= 6 && v < 11 && u < 8) return "yard";
-  if (v >= 7.5 && v < 11) {
-    if (u >= 11 && u < 16) return "pine";
-    if (u >= 16.6 && u < 21.6) return "ban";
-  }
-  if (v > 11.8 && v < 15.3 && u >= 11 && u < 16) return "cac";
+  for (const [crop, [left, top, right, bottom]] of fields)
+    if (u >= left && u < right && v >= top && v < bottom) return crop;
   return "wild";
 }
 const PAL = {
@@ -117,11 +116,11 @@ function groundRow(y) {
         }
         c = tone(PAL.soil, 0.3 + n * 0.5 + (r - 0.5) * 0.25, x, y);
         if (z === "pine") {
-          const q = ((v - 6) * 2) % 1;
+          const q = ((v - 3) * 2) % 1;
           if (q < 0.14) c = FUR;
           else if (q < 0.24) c = RID;
         } else if (z === "ban") {
-          const q = ((u - 16.6) / 0.9) % 1;
+          const q = (u - 16.6) % 1;
           if (q < 0.08) c = FUR;
           else if (q < 0.14) c = RID;
         } else if (r < 0.06) c = r < 0.03 ? C("#8a6a3a") : C("#5a7a30");

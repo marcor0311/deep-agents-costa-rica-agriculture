@@ -23,16 +23,17 @@ async function build(prog) {
   stroke([P(U1, V1), P(U1, V0), P(U1, V0, -26), P(U1, V1, -26)], OL);
 
   rs = 4242;
-  // crops
-  for (let u = 11.25; u < 16; u += 0.34)
-    for (let v = 7.75; v < 11; v += 0.5)
-      add(u + (rnd() - 0.5) * 0.05, v, pick("pin", Math.floor(rnd() * 8)), [5, 2]);
-  for (let u = 17.05; u < 21.6; u += 0.9)
-    for (let v = 7.95; v < 11; v += 0.9)
-      add(u + (rnd() - 0.5) * 0.1, v + (rnd() - 0.5) * 0.1, pick("ban", Math.floor(rnd() * 3)), [10, 4]);
-  for (let u = 11.5; u < 16; u += 1)
-    for (let v = 12.3; v < 15.3; v += 1)
-      add(u + (rnd() - 0.5) * 0.2, v + (rnd() - 0.5) * 0.2, pick("cac", Math.floor(rnd() * 3)), [9, 4]);
+  // Space each row from its field boundary, leaving the paths clear.
+  const planting = { pine: ["pin", 11, 16, 5], ban: ["ban", 5, 8, 11], cac: ["cac", 4, 6, 10] };
+  for (const [crop, [left, top, right, bottom]] of fields) {
+    const [sprite, cols, rows, radius] = planting[crop];
+    for (let i = 0; i < cols; i++)
+      for (let j = 0; j < rows; j++) {
+        const u = left + ((i + 0.5) * (right - left)) / cols;
+        const v = top + ((j + 0.5) * (bottom - top)) / rows;
+        add(u, v, pick(sprite, Math.floor(rnd() * SPR[sprite].length)), [radius, Math.round(radius * 0.4)]);
+      }
+  }
   // protected forest (right side) and woods outside along the river
   const treesAt = (z, step, ferns) => {
     for (let u = U0; u < U1; u += step)
@@ -112,7 +113,7 @@ async function build(prog) {
       // Keep a clear sightline from the yard to the fields.
       if (u < 8.2 && v > 5.6 && v < 11.2) continue;
       const grove = vn(u * 0.43, v * 0.43);
-      if (grove < 0.43 || (u < 22 && v > 6 && v < 16 && r > 0.42)) continue;
+      if (grove < 0.43 || (u < 22 && v > 6 && v < 21 && r > 0.42)) continue;
       if (r < 0.38) add(u, v, pick("grass", n));
       else if (r < 0.56) add(u, v, pick("bush", n), [6, 2]);
       else if (r < 0.63) add(u, v, pick("fern", n));
@@ -173,10 +174,10 @@ async function build(prog) {
   add(4.6, 10.5, pick("palm", 0), [10, 3]);
   add(0.5, 6.3, pick("palm", 1), [10, 3]);
   add(7.6, 6.2, pick("palm", 2), [10, 3]);
-  add(1.6, 10.75, pick("winston", 0), [4, 2]);
-  add(11, 8.6, pick("w1", 0), [4, 2]);
-  add(20, 8.4, pick("w2", 0), [4, 2]);
-  add(12, 14.4, pick("w3", 0), [4, 2]);
+  add(1.25, 10.55, pick("winston", 0), [4, 2]);
+  add(10.55, 8.6, pick("w1", 0), [4, 2]);
+  add(19, 11.45, pick("w2", 0), [4, 2]);
+  add(10.55, 16, pick("w3", 0), [4, 2]);
   add(4.1, 11.95, pick("w4", 0), [4, 2]);
   add(3.2, 10.6, pick("hen", 0));
   add(3.7, 10.4, pick("hen", 1));

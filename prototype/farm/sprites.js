@@ -163,7 +163,7 @@ function mkPalm(seed) {
   }
   return s.outline(C("#1a2a14"));
 }
-const PINE = CS(["#3e5a3a", "#58764c", "#78965e", "#9ab47a"]);
+const PINE = CS(["#24504a", "#367461", "#639774", "#a6c889"]);
 function mkPine(seed, fruit) {
   rs = seed;
   const s = new Spr(22, 22, 11, 19);
@@ -182,7 +182,7 @@ function mkPine(seed, fruit) {
       for (let x = -2; x <= 2; x++) {
         const e = (x * x) / 5 + (y + 7.5) ** 2 / 8;
         if (e > 1) continue;
-        const d = (x + y) & 1 ? C("#c8862a") : C("#e0aa40");
+        const d = (x + y) & 1 ? C("#d87818") : C("#ffcf41");
         s.p(x, y, x < -1 && y < -8 ? C("#f0cc6a") : x > 1 ? C("#a86a22") : d);
       }
     for (const [x, y] of [
@@ -236,7 +236,7 @@ function mkBan(seed) {
   for (let r = 0; r < 4; r++) {
     const w = 4 - Math.floor(r / 2);
     for (let c = 0; c < w; c++) {
-      s.p(1 + c, -16 + r * 2, C(c === 0 ? "#d0d868" : "#a8b848"));
+      s.p(1 + c, -16 + r * 2, C(c === 0 ? "#ffe176" : "#eac94c"));
       s.p(1 + c, -15 + r * 2, C(c === w - 1 ? "#6a7a2a" : "#8a9a3a"));
     }
   }
@@ -359,29 +359,36 @@ function grid(rows, map) {
   return s;
 }
 const MAN = [
-  "...kkkk...",
-  "..khhhhk..",
-  ".kkhhhhkk.",
-  "khhhhhhhHk",
-  ".kkkkkkkk.",
-  "...ksSk...",
-  "...kssk...",
-  "...kbbk...",
-  "..kwwwWk..",
-  ".kwwwwwWk.",
-  ".kswwwWSk.",
-  ".ksWwwWSk.",
-  "..kttTTk..",
-  "..kttkTk..",
-  "..kttkTk..",
-  "..kddkdk..",
-  "..kkk.kk..",
+  ".....kkkkk.....",
+  "....khhhhHk....",
+  "...khhhhhHHk...",
+  "...krrrrrrrk...",
+  ".kkhhhhhhhhHkk.",
+  "khhhhhhhhhhhHHk",
+  ".kkkkkkkkkkkkk.",
+  "....ksssssSk...",
+  "...kssksskSk...",
+  "....ksbssbSk...",
+  "....kbbbbbk....",
+  "...kwwrrrWWk...",
+  "..kwwwWrwwwWk..",
+  "..kwwwwwwwwWk..",
+  "..kwwWwwwwWWk..",
+  "..ksskwwwwkSk..",
+  "..ksSkwWWWkSk..",
+  "...kkdddddk....",
+  "....kttttTk....",
+  "....kttktTk....",
+  "....kttktTk....",
+  "....kddkdddk...",
+  "....kkkkkkkk...",
 ];
 const person = (o) =>
   grid(
     MAN,
     Object.assign(
       {
+        r: "#ab462d",
         k: "#2a1a12",
         h: "#e0c27a",
         H: "#b89a50",
@@ -427,7 +434,7 @@ const SPR = {
       w: "#5f8a4a",
       W: "#446a34",
       h: "#3a3a3a",
-      H: "#222",
+      H: "#222222",
       s: "#5a3420",
       S: "#3e2214",
       b: "#5a3420",
