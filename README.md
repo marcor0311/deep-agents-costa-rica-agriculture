@@ -10,7 +10,7 @@ The purpose is not to build a video game. It is to build a dynamic, reproducible
 
 **One agent. One farm. One goal.**
 
-> **Status:** Harvest is in the **conceptual design phase**. The simulator, benchmark and visual interface described here do not exist yet. All economic, agricultural, commercial and probabilistic values in this document are initial design proposals and still need calibration.
+> **Status:** Harvest is in the **conceptual design phase**. A [visual prototype](prototype/farm/index.html) shows the initial farm. The simulator and benchmark are still in design. All economic, agricultural, commercial and probabilistic values in this document are initial design proposals and still need calibration.
 
 ---
 
@@ -383,10 +383,15 @@ The first version is deliberately small:
 
 Harvest is a **design-stage project**. This README is its founding document and conceptual specification.
 
-- No simulator, benchmark, agent harness or visual interface exists yet.
-- There is no installation or usage guide yet.
+Open [prototype/farm/index.html](prototype/farm/index.html) locally in a browser. No build or server is required. The map is static and the figures are examples. The agent, simulator and benchmark are still planned.
+
+- Drag to pan. Use the wheel or +/− to zoom.
+- Use **House**, **Crops** and **Map** for close-ups and the full property. On larger displays, **Overview** frames the house and all three fields. Double-click to return home.
+- On desktop, open **Map key** for land use or click the minimap to move.
 - Every economic, agricultural, commercial and probabilistic value is a proposal pending calibration.
 - The technical architecture has not been decided.
+
+The house and yard are original pixel art drawn in code. The raised timber structure draws on the UCR [Caribbean history mural guide](https://www.ucr.ac.cr/medios/documentos/2022/guia-didactica-mural-historico-del-caribe-costarricense.pdf#page=7). The wooden railings and tropical courtyard draw on the UCR exhibition [Caribe caliente](https://www.cu.ucr.ac.cr/galeria-cu/exposiciones-2021/caribe-caliente.html).
 
 Feedback on the simulation design, scenario balance and evaluation methodology is welcome.
 
