@@ -48,3 +48,6 @@ MARKETS = {
 # Total export demand per product across the run. No crop reaches the goal alone.
 EXPORT_DEMAND_USD = {"pineapple": 220_000, "banana": 180_000, "cacao": 160_000}
 CONTRACT_PENALTY = 0.20
+# Days from delivery at the Port of Moín to the buyer's acceptance, and from acceptance to payment.
+ACCEPTANCE_DAYS = 7
+PAYMENT_DAYS = 30
